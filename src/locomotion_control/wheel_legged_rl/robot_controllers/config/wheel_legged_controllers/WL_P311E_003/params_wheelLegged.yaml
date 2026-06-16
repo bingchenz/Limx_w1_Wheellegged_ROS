@@ -1,0 +1,96 @@
+LeggedRobotCfg:
+  init_state:
+    # target angles [rad] when action = 0.0
+    default_joint_angle:
+      LF_HAA_joint: 0.0
+      LF_HFE_joint: -0.6
+      LF_KFE_joint: 0.6
+      LF_WHL_joint: 0.0
+
+      RF_HAA_joint: 0.0
+      RF_HFE_joint: -0.6
+      RF_KFE_joint: 0.6
+      RF_WHL_joint: 0.0
+
+      LH_HAA_joint: 0.0
+      LH_HFE_joint: -0.6
+      LH_KFE_joint: 0.6
+      LH_WHL_joint: 0.0
+
+      RH_HAA_joint: 0.0
+      RH_HFE_joint: -0.6
+      RH_KFE_joint: 0.6
+      RH_WHL_joint: 0.0
+
+  control:
+    # false: use WL_P311E_003.xml with 16 actions including WHL
+    # true: use WL_P311E_003_fixed_whl.xml with 12 actions excluding WHL
+
+    fix_whl_joint: true
+
+    # PD Drive parameters:
+    stiffness:
+      HAA: 70.0
+      HFE: 105.0
+      KFE: 105.0
+      WHL: 0.0
+    damping:
+      HAA: 5.0
+      HFE: 5.5
+      KFE: 5.5
+      WHL: 0.5
+    action_scale_vel: 10
+    action_scale_pos: 0.20 # 统一用位控，默认值0.20
+    decimation: 10
+    user_torque_limit:
+      HAA: 80.0
+      HFE: 80.0
+      KFE: 80.0
+      WHL: 40.0
+
+  gait:
+    frequency: 2.0
+    offset: 0.5
+    duration: 0.5
+    swing_height: 0.2
+    wheel_propertion: 0.5
+
+  normalization:
+    clip_scales:
+      clip_observations: 5.0
+      clip_actions: 1.0
+    obs_scales:
+      lin_vel: 0.5
+      ang_vel: 0.25
+      yaw: 0.31830988618
+      dof_pos: 0.5
+      dof_vel: 0.05
+      last_action: 0.2
+      height_measurements: 1.0
+      goal_scale: 2.0
+
+  size:
+    actions_size: 12
+    observations_size: 80
+    obs_history_length: 10   # 历史长度，对应 10 帧
+    encoder_output_size: 7   # encoder 输出: history latent(3) + estimated contact(4)
+
+  observation:
+    base_no_contact_dim: 73
+    include_clock: true
+    include_gait: true
+    include_privileged_contact: false
+    use_estimated_contact_from_encoder: true
+    estimated_contact_dim: 4
+
+parkour:
+  enabled: true
+  scene_xml: WL_P311E_003_plum_blossom_stage_3.xml
+  num_goal_rows: 12
+  goal_pass_threshold: 0.10
+  goal_obs_activation_threshold: 0.4
+  next_goal_threshold: 0.15
+  virtual_goal_longitudinal_spacing: 0.45
+  virtual_goal_lateral_total_spacing: 0.4
+  nav_terminal_extension_m: 1.0
+  env_class_plum: 21

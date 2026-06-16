@@ -1,0 +1,8 @@
+﻿build
+devel
+install
+logs
+.catkin_tools
+src/CMakeLists.txt
+wheel_legged_logs
+*.log

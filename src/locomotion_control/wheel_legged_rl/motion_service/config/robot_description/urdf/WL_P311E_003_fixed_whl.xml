@@ -1,0 +1,191 @@
+<mujoco model="wheel_legged_fixed_whl">
+    <compiler angle="radian" meshdir="../meshes/WL_P311E_003/" />
+    <statistic meansize="0.240201" extent="1.234" center="-0.0805217 0.00277413 0.930203" />
+    <asset>
+        <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072" />
+        <texture type="2d" name="texplane" builtin="checker" mark="cross" rgb1="0.2 0.3 0.4" rgb2="0.1 0.15 0.2" markrgb="0.8 0.8 0.8" width="512" height="512" />
+        <material name="matplane" texture="texplane" texuniform="true" reflectance="0.3" />
+        <mesh name="trunk" file="trunk.STL" />
+        <mesh name="LF_hip" file="LF_hip.STL" />
+        <mesh name="LF_thigh" file="LF_thigh.STL" />
+        <mesh name="LF_calf" file="LF_calf.STL" />
+        <mesh name="LF_wheel" file="LF_wheel.STL" />
+        <mesh name="RF_hip" file="RF_hip.STL" />
+        <mesh name="RF_thigh" file="RF_thigh.STL" />
+        <mesh name="RF_calf" file="RF_calf.STL" />
+        <mesh name="RF_wheel" file="RF_wheel.STL" />
+        <mesh name="LH_hip" file="LH_hip.STL" />
+        <mesh name="LH_thigh" file="LH_thigh.STL" />
+        <mesh name="LH_calf" file="LH_calf.STL" />
+        <mesh name="LH_wheel" file="LH_wheel.STL" />
+        <mesh name="RH_hip" file="RH_hip.STL" />
+        <mesh name="RH_thigh" file="RH_thigh.STL" />
+        <mesh name="RH_calf" file="RH_calf.STL" />
+        <mesh name="RH_wheel" file="RH_wheel.STL" />
+    </asset>
+    <worldbody>
+        <!-- 地面：显式设置摩擦系数 friction="滑动摩擦 扭转摩擦 滚动摩擦" -->
+        <!-- 默认值通常为 "1 0.005 0.0001"，可根据需要调整 -->
+        <geom name="floor" size="15 15 1" type="plane" margin="0.001" material="matplane" contype="1" conaffinity="1" />
+        <light pos="0 0 5" dir="0 0 -1" directional="true" castshadow="false" diffuse="0.4 0.4 0.4" specular="0.1 0.1 0.1" />
+        <light pos="0 0 4" dir="0 0 -1" directional="true" diffuse="0.6 0.6 0.6" specular="0.2 0.2 0.2" />
+        <body name="base_link" pos="0 0 1">
+            <site name="imu" pos="0 0 0" />
+            <inertial pos="0.00752684 -0.000669718 -0.0435717" quat="-0.0049255 0.703934 -0.00730783 0.710211" mass="23.797" diaginertia="1.21484 1.1554 0.172147" />
+            <joint name="base_static_joint" type="free" />
+            <geom pos="-0.0043 0 -0.03916" type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="0.752941 0.752941 0.752941 1" mesh="trunk" />
+            <geom size="0.0075 0.0075 0.02" pos="0.245 0.06 -0.18" type="box" />
+            <geom size="0.0075 0.0075 0.02" pos="-0.245 0.06 -0.18" type="box" />
+            <geom size="0.0075 0.0075 0.02" pos="0.245 -0.06 -0.18" type="box" />
+            <geom size="0.0075 0.0075 0.02" pos="-0.245 -0.06 -0.18" type="box" />
+            <body name="LF_hip" pos="0.2508 0.065 -0.045">
+                <inertial pos="0.057951 0.00922 -1.7e-05" quat="0.49045 0.49005 0.503834 0.515229" mass="1.543" diaginertia="0.00205076 0.00156806 0.00124881" />
+                <joint name="LF_HAA" pos="0 0 0" axis="1 0 0" range="-0.87 0.87" damping="0.05" frictionloss="0.01" />
+                <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="LF_hip" />
+                <body name="LF_thigh" pos="0.064 0.0363 0">
+                    <inertial pos="-0.061914 0.061328 0.00435" quat="-0.070693 0.697096 -0.199433 0.685044" mass="2.997" diaginertia="0.0383854 0.0377525 0.00404625" />
+                    <joint name="LF_HFE" pos="0 0 0" axis="0 1 0" range="-2.27 1.22" damping="0.05" frictionloss="0.01" />
+                    <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="LF_thigh" />
+                    <!-- 这里有自干涉 -->
+                    <body name="LF_calf" pos="-0.28 0.09075 0">
+                        <inertial pos="0.175672 0.004984 -0.145368" quat="0.282767 0.648774 0.635642 0.308374" mass="1.405" diaginertia="0.0145626 0.0140575 0.000991189" />
+                        <joint name="LF_KFE" pos="0 0 0" axis="0 1 0" range="0 2.0944" damping="0.05" frictionloss="0.01" />
+                        <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="LF_calf" />
+                        <body name="LF_wheel" pos="0.21449 0.03459 -0.17998" quat="0.988771 0 -0.149438 0">
+                            <inertial pos="-3.6e-05 0.000971 -3.9e-05" quat="0.29034 0.644751 0.644745 0.290349" mass="0.995" diaginertia="0.009327 0.0049235 0.00491959" />
+                            <joint name="LF_WHL" pos="0 0 0" axis="0 1 0" range="-1000 1000" damping="1000" frictionloss="0.1" />
+                            <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="LF_wheel" />
+                        </body>
+                    </body>
+                </body>
+            </body>
+            <body name="RF_hip" pos="0.2508 -0.065 -0.045">
+                <inertial pos="0.057951 -0.00922 -1.7e-05" quat="0.515229 0.503834 0.49005 0.49045" mass="1.543" diaginertia="0.00205076 0.00156806 0.00124881" />
+                <joint name="RF_HAA" pos="0 0 0" axis="1 0 0" range="-0.87 0.87" damping="0.05" frictionloss="0.01" />
+                <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="RF_hip" />
+                <body name="RF_thigh" pos="0.064 -0.0363 0">
+                    <inertial pos="-0.061914 -0.061328 0.00435" quat="0.070693 0.697096 0.199433 0.685044" mass="2.997" diaginertia="0.0383854 0.0377525 0.00404625" />
+                    <joint name="RF_HFE" pos="0 0 0" axis="0 1 0" range="-2.27 1.22" damping="0.05" frictionloss="0.01" />
+                    <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="RF_thigh" />
+                    <body name="RF_calf" pos="-0.28 -0.09075 0">
+                        <inertial pos="0.175672 -0.004984 -0.145368" quat="0.308374 0.635642 0.648774 0.282767" mass="1.405" diaginertia="0.0145626 0.0140575 0.000991189" />
+                        <joint name="RF_KFE" pos="0 0 0" axis="0 1 0" range="0 2.0944" damping="0.05" frictionloss="0.01" />
+                        <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="RF_calf" />
+                        <body name="RF_wheel" pos="0.21449 -0.03459 -0.17998" quat="0.988771 0 -0.149438 0">
+                            <inertial pos="-3.6e-05 -0.000971 -3.9e-05" quat="0.290349 0.644745 0.644751 0.29034" mass="0.995" diaginertia="0.009327 0.0049235 0.00491959" />
+                            <joint name="RF_WHL" pos="0 0 0" axis="0 1 0" range="-1000 1000" damping="1000" frictionloss="0.1" />
+                            <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="RF_wheel" />
+                        </body>
+                    </body>
+                </body>
+            </body>
+            <body name="LH_hip" pos="-0.2508 0.065 -0.045">
+                <inertial pos="-0.057951 0.00922 -1.7e-05" quat="0.503834 0.515229 0.49045 0.49005" mass="1.543" diaginertia="0.00205076 0.00156806 0.00124881" />
+                <joint name="LH_HAA" pos="0 0 0" axis="1 0 0" range="-0.87 0.87" damping="0.05" frictionloss="0.01" />
+                <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="LH_hip" />
+                <body name="LH_thigh" pos="-0.064 0.0363 0">
+                    <inertial pos="-0.061914 0.061328 0.00435" quat="-0.070693 0.697096 -0.199433 0.685044" mass="2.997" diaginertia="0.0383854 0.0377525 0.00404625" />
+                    <joint name="LH_HFE" pos="0 0 0" axis="0 1 0" range="-2.27 1.22" damping="0.05" frictionloss="0.01" />
+                    <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="LH_thigh" />
+                    <body name="LH_calf" pos="-0.28 0.09075 0">
+                        <inertial pos="0.175672 0.004984 -0.145368" quat="0.282767 0.648774 0.635642 0.308374" mass="1.405" diaginertia="0.0145626 0.0140575 0.000991189" />
+                        <joint name="LH_KFE" pos="0 0 0" axis="0 1 0" range="0 2.0944" damping="0.05" frictionloss="0.01" />
+                        <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="LH_calf" />
+                        <body name="LH_wheel" pos="0.21449 0.03459 -0.17998" quat="0.988771 0 -0.149438 0">
+                            <inertial pos="-3.6e-05 0.000971 -3.9e-05" quat="0.29034 0.644751 0.644745 0.290349" mass="0.995" diaginertia="0.009327 0.0049235 0.00491959" />
+                            <joint name="LH_WHL" pos="0 0 0" axis="0 1 0" range="-1000 1000" damping="1000" frictionloss="0.1" />
+                            <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="LH_wheel" />
+                        </body>
+                    </body>
+                </body>
+            </body>
+            <body name="RH_hip" pos="-0.2508 -0.065 -0.045">
+                <inertial pos="-0.057951 -0.00922 -1.7e-05" quat="0.49005 0.49045 0.515229 0.503834" mass="1.543" diaginertia="0.00205076 0.00156806 0.00124881" />
+                <joint name="RH_HAA" pos="0 0 0" axis="1 0 0" range="-0.87 0.87" damping="0.05" frictionloss="0.01" />
+                <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="RH_hip" />
+                <body name="RH_thigh" pos="-0.064 -0.0363 0">
+                    <inertial pos="-0.061914 -0.061328 0.00435" quat="0.070693 0.697096 0.199433 0.685044" mass="2.997" diaginertia="0.0383854 0.0377525 0.00404625" />
+                    <joint name="RH_HFE" pos="0 0 0" axis="0 1 0" range="-2.27 1.22" damping="0.05" frictionloss="0.01" />
+                    <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="RH_thigh" />
+                    <body name="RH_calf" pos="-0.28 -0.09075 0">
+                        <inertial pos="0.175672 -0.004984 -0.145368" quat="0.308374 0.635642 0.648774 0.282767" mass="1.405" diaginertia="0.0145626 0.0140575 0.000991189" />
+                        <joint name="RH_KFE" pos="0 0 0" axis="0 1 0" range="0 2.0944" damping="0.05" frictionloss="0.01" />
+                        <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="RH_calf" />
+                        <body name="RH_wheel" pos="0.21449 -0.03459 -0.17998" quat="0.988771 0 -0.149438 0">
+                            <inertial pos="-3.6e-05 -0.000971 -3.9e-05" quat="0.290349 0.644745 0.644751 0.29034" mass="0.995" diaginertia="0.009327 0.0049235 0.00491959" />
+                            <joint name="RH_WHL" pos="0 0 0" axis="0 1 0" range="-1000 1000" damping="1000" frictionloss="0.1" />
+                            <geom type="mesh" contype="1" conaffinity="1" group="1" density="0" rgba="1 0.423529 0.0392157 1" mesh="RH_wheel" />
+                        </body>
+                    </body>
+                </body>
+            </body>
+        </body>
+    </worldbody>
+    <contact>
+        <exclude body1="LF_thigh" body2="base_link" />
+        <exclude body1="LH_thigh" body2="base_link" />
+        <exclude body1="RF_thigh" body2="base_link" />
+        <exclude body1="RH_thigh" body2="base_link" />
+    </contact>
+    <equality>
+        <joint name="fix_LF_WHL" joint1="LF_WHL" polycoef="0 0 0 0 0" solref="0.001 1" solimp="0.99 0.99 0.001" />
+        <joint name="fix_RF_WHL" joint1="RF_WHL" polycoef="0 0 0 0 0" solref="0.001 1" solimp="0.99 0.99 0.001" />
+        <joint name="fix_LH_WHL" joint1="LH_WHL" polycoef="0 0 0 0 0" solref="0.001 1" solimp="0.99 0.99 0.001" />
+        <joint name="fix_RH_WHL" joint1="RH_WHL" polycoef="0 0 0 0 0" solref="0.001 1" solimp="0.99 0.99 0.001" />
+    </equality>
+    <actuator>
+        <general name="LF_HAA" joint="LF_HAA" ctrlrange="-80 80" />
+        <general name="LF_HFE" joint="LF_HFE" ctrlrange="-80 80" />
+        <general name="LF_KFE" joint="LF_KFE" ctrlrange="-80 80" />
+        <general name="LF_WHL" joint="LF_WHL" ctrlrange="0 0" />
+        <general name="LH_HAA" joint="LH_HAA" ctrlrange="-80 80" />
+        <general name="LH_HFE" joint="LH_HFE" ctrlrange="-80 80" />
+        <general name="LH_KFE" joint="LH_KFE" ctrlrange="-80 80" />
+        <general name="LH_WHL" joint="LH_WHL" ctrlrange="0 0" />
+        <general name="RF_HAA" joint="RF_HAA" ctrlrange="-80 80" />
+        <general name="RF_HFE" joint="RF_HFE" ctrlrange="-80 80" />
+        <general name="RF_KFE" joint="RF_KFE" ctrlrange="-80 80" />
+        <general name="RF_WHL" joint="RF_WHL" ctrlrange="0 0" />
+        <general name="RH_HAA" joint="RH_HAA" ctrlrange="-80 80" />
+        <general name="RH_HFE" joint="RH_HFE" ctrlrange="-80 80" />
+        <general name="RH_KFE" joint="RH_KFE" ctrlrange="-80 80" />
+        <general name="RH_WHL" joint="RH_WHL" ctrlrange="0 0" />
+    </actuator>
+    <sensor>
+        <framequat name="imu_quat" objtype="site" objname="imu" />
+        <gyro name="imu_gyro" site="imu" />
+        <accelerometer name="imu_acc" site="imu" />
+        <jointpos name="LF_HAA_pos" joint="LF_HAA" />
+        <jointpos name="LF_HFE_pos" joint="LF_HFE" />
+        <jointpos name="LF_KFE_pos" joint="LF_KFE" />
+        <jointpos name="LF_WHL_pos" joint="LF_WHL" />
+        <jointpos name="LH_HAA_pos" joint="LH_HAA" />
+        <jointpos name="LH_HFE_pos" joint="LH_HFE" />
+        <jointpos name="LH_KFE_pos" joint="LH_KFE" />
+        <jointpos name="LH_WHL_pos" joint="LH_WHL" />
+        <jointpos name="RF_HAA_pos" joint="RF_HAA" />
+        <jointpos name="RF_HFE_pos" joint="RF_HFE" />
+        <jointpos name="RF_KFE_pos" joint="RF_KFE" />
+        <jointpos name="RF_WHL_pos" joint="RF_WHL" />
+        <jointpos name="RH_HAA_pos" joint="RH_HAA" />
+        <jointpos name="RH_HFE_pos" joint="RH_HFE" />
+        <jointpos name="RH_KFE_pos" joint="RH_KFE" />
+        <jointpos name="RH_WHL_pos" joint="RH_WHL" />
+        <jointvel name="LF_HAA_vel" joint="LF_HAA" />
+        <jointvel name="LF_HFE_vel" joint="LF_HFE" />
+        <jointvel name="LF_KFE_vel" joint="LF_KFE" />
+        <jointvel name="LF_WHL_vel" joint="LF_WHL" />
+        <jointvel name="LH_HAA_vel" joint="LH_HAA" />
+        <jointvel name="LH_HFE_vel" joint="LH_HFE" />
+        <jointvel name="LH_KFE_vel" joint="LH_KFE" />
+        <jointvel name="LH_WHL_vel" joint="LH_WHL" />
+        <jointvel name="RF_HAA_vel" joint="RF_HAA" />
+        <jointvel name="RF_HFE_vel" joint="RF_HFE" />
+        <jointvel name="RF_KFE_vel" joint="RF_KFE" />
+        <jointvel name="RF_WHL_vel" joint="RF_WHL" />
+        <jointvel name="RH_HAA_vel" joint="RH_HAA" />
+        <jointvel name="RH_HFE_vel" joint="RH_HFE" />
+        <jointvel name="RH_KFE_vel" joint="RH_KFE" />
+        <jointvel name="RH_WHL_vel" joint="RH_WHL" />
+    </sensor>
+</mujoco>

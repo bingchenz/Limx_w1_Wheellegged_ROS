@@ -1,0 +1,10 @@
+joystick_type: 1
+
+gait_hold_time: 1
+gait_type: 2
+
+legged_vx_cmd_limit: 1.0
+legged_vy_cmd_limit: 0.5
+legged_wz_cmd_limit: 1.0
+
+wheeled_vx_cmd_limit: 1.5

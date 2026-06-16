@@ -1,0 +1,16 @@
+#!/bin/bash
+
+file="/opt/limx/imptdata/sn.yaml"
+if [ ! -f ${file} ]; then
+    echo -e "none"
+    exit 1
+fi
+
+val=$(awk -F ": " '/sn:/{print $2}' ${file}) 
+
+if [ -z "${val}" ]; then
+    echo -e "none"
+    exit 1
+fi
+
+echo -e "${val}"

@@ -1,0 +1,59 @@
+<class_libraries>
+    <library path="lib/librobot_controllers">
+        <!-- New Controller -->
+        <class name="controller/JointController" type="controller::JointController"
+            base_class_type="mros::controller_interface::ControllerBase">
+            <description>
+                robot joint level controller.
+            </description>
+        </class>
+
+        <class name="controller/IKController" type="controller::IKController"
+            base_class_type="mros::controller_interface::ControllerBase">
+            <description>
+                robot inverse kinematics controller.
+            </description>
+        </class>
+
+        <class name="wheel_legged/WheelLeggedController" type="wheel_legged::WheelLeggedController"
+            base_class_type="mros::controller_interface::ControllerBase">
+            <description>
+                wheel_legged controller.
+            </description>
+        </class>
+
+        <class name="wheel_legged/WheelController" type="wheel_legged::WheelController"
+            base_class_type="mros::controller_interface::ControllerBase">
+            <description>
+                wheel controller.
+            </description>
+        </class>
+
+        <class name="wheel_legged/SlopeController" type="wheel_legged::SlopeController"
+            base_class_type="mros::controller_interface::ControllerBase">
+            <description>
+                slope controller.
+            </description>
+        </class>
+
+        <class name="wheel_legged/ThresholdController" type="wheel_legged::ThresholdController"
+            base_class_type="mros::controller_interface::ControllerBase">
+            <description>
+                ThresholdController controller.
+            </description>
+        </class>
+
+
+    </library>
+
+    <library path="lib/libmroscontrol">
+        <class name="joint_state_controller/JointStateController" type="mros::joint_state_controller::JointStateController"
+            base_class_type="mros::controller_interface::ControllerBase">
+            <description>
+                The joint state controller publishes the current joint state as a sensor_msgs/JointState message. The joint state controller expects a JointStateInterface type of hardware interface.
+            </description>
+        </class>
+    </library>
+
+
+</class_libraries>

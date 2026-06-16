@@ -1,0 +1,515 @@
+#ifndef MROS_TF_TIMER_MANAGER_H
+#define MROS_TF_TIMER_MANAGER_H
+
+#include "mros/tf/forwards.h"
+#include "mros/static_assert.h"
+#include "mros/tf/callback_queue_interface.h"
+#include <vector>
+#include <list>
+#include <climits>
+#ifndef _WIN32
+#include <sys/prctl.h>
+#endif
+
+namespace mros
+{
+namespace tf
+{
+
+template<class T, class D, class E>
+class TimerManager
+{
+private:
+  struct TimerInfo
+  {
+    int32_t handle;
+    D period;
+
+    std::function<void(const E&)> callback;
+    CallbackQueueInterface* callback_queue;
+
+    mros::Duration last_cb_duration;
+
+    T last_expected;
+    T next_expected;
+
+    T last_real;
+
+    bool removed;
+
+    VoidConstWPtr tracked_object;
+    bool has_tracked_object;
+
+    std::mutex waiting_mutex;
+    uint32_t waiting_callbacks;
+
+    bool oneshot;
+
+    // debugging info
+    uint32_t total_calls;
+  };
+  typedef std::shared_ptr<TimerInfo> TimerInfoPtr;
+  typedef std::weak_ptr<TimerInfo> TimerInfoWPtr;
+  typedef std::vector<TimerInfoPtr> V_TimerInfo;
+
+  typedef std::list<int32_t> L_int32;
+
+public:
+  TimerManager();
+  ~TimerManager();
+
+  int32_t add(const D& period, const std::function<void(const E&)>& callback, CallbackQueueInterface* callback_queue, const VoidConstPtr& tracked_object, bool oneshot);
+  void remove(int32_t handle);
+
+  bool hasPending(int32_t handle);
+  void setPeriod(int32_t handle, const D& period);
+
+  static TimerManager& global()
+  {
+    static TimerManager<T, D, E> global;
+    return global;
+  }
+
+private:
+  void threadFunc();
+
+  bool waitingCompare(int32_t lhs, int32_t rhs);
+  TimerInfoPtr findTimer(int32_t handle);
+  void schedule(const TimerInfoPtr& info);
+  void updateNext(const TimerInfoPtr& info, const T& current_time);
+
+  V_TimerInfo timers_;
+  std::mutex timers_mutex_;
+  std::condition_variable timers_cond_;
+  volatile bool new_timer_;
+
+  std::mutex waiting_mutex_;
+  L_int32 waiting_;
+
+  uint32_t id_counter_;
+  std::mutex id_mutex_;
+
+  bool thread_started_;
+
+  std::thread thread_;
+
+  bool quit_;
+
+  class TimerQueueCallback : public CallbackInterface
+  {
+  public:
+    TimerQueueCallback(TimerManager<T, D, E>* parent, const TimerInfoPtr& info, T last_expected, T last_real, T current_expected)
+    : parent_(parent)
+    , info_(info)
+    , last_expected_(last_expected)
+    , last_real_(last_real)
+    , current_expected_(current_expected)
+    , called_(false)
+    {
+      std::unique_lock<std::mutex> lock(info->waiting_mutex);
+      ++info->waiting_callbacks;
+    }
+
+    ~TimerQueueCallback()
+    {
+      TimerInfoPtr info = info_.lock();
+      if (info)
+      {
+        std::unique_lock<std::mutex> lock(info->waiting_mutex);
+        --info->waiting_callbacks;
+      }
+    }
+
+    CallResult call()
+    {
+      TimerInfoPtr info = info_.lock();
+      if (!info)
+      {
+        return Invalid;
+      }
+
+      {
+        ++info->total_calls;
+        called_ = true;
+
+        VoidConstPtr tracked;
+        if (info->has_tracked_object)
+        {
+          tracked = info->tracked_object.lock();
+          if (!tracked)
+          {
+            return Invalid;
+          }
+        }
+
+        E event;
+        event.last_expected = last_expected_;
+        event.last_real = last_real_;
+        event.current_expected = current_expected_;
+        event.current_real = T::monotonic();
+        event.profile.last_duration = info->last_cb_duration;
+
+        mros::Time cb_start = mros::Time::monotonic();
+        info->callback(event);
+        mros::Time cb_end = mros::Time::monotonic();
+        info->last_cb_duration = cb_end - cb_start;
+
+        info->last_real = event.current_real;
+
+        parent_->schedule(info);
+      }
+
+      return Success;
+    }
+
+  private:
+    TimerManager<T, D, E>* parent_;
+    TimerInfoWPtr info_;
+    T last_expected_;
+    T last_real_;
+    T current_expected_;
+
+    bool called_;
+  };
+};
+
+template<class T, class D, class E>
+TimerManager<T, D, E>::TimerManager() :
+  new_timer_(false), id_counter_(0), thread_started_(false), quit_(false)
+{
+
+}
+
+template<class T, class D, class E>
+TimerManager<T, D, E>::~TimerManager()
+{
+  quit_ = true;
+  {
+    std::unique_lock<std::mutex> lock(timers_mutex_);
+    timers_cond_.notify_all();
+  }
+  if (thread_started_)
+  {
+    thread_.join();
+  }
+}
+
+template<class T, class D, class E>
+bool TimerManager<T, D, E>::waitingCompare(int32_t lhs, int32_t rhs)
+{
+  TimerInfoPtr infol = findTimer(lhs);
+  TimerInfoPtr infor = findTimer(rhs);
+  if (!infol || !infor)
+  {
+    return infol < infor;
+  }
+
+  return infol->next_expected < infor->next_expected;
+}
+
+template<class T, class D, class E>
+typename TimerManager<T, D, E>::TimerInfoPtr TimerManager<T, D, E>::findTimer(int32_t handle)
+{
+  typename V_TimerInfo::iterator it = timers_.begin();
+  typename V_TimerInfo::iterator end = timers_.end();
+  for (; it != end; ++it)
+  {
+    if ((*it)->handle == handle)
+    {
+      return *it;
+    }
+  }
+
+  return TimerInfoPtr();
+}
+
+template<class T, class D, class E>
+bool TimerManager<T, D, E>::hasPending(int32_t handle)
+{
+  std::unique_lock<std::mutex> lock(timers_mutex_);
+  TimerInfoPtr info = findTimer(handle);
+
+  if (!info)
+  {
+    return false;
+  }
+
+  if (info->has_tracked_object)
+  {
+    VoidConstPtr tracked = info->tracked_object.lock();
+    if (!tracked)
+    {
+      return false;
+    }
+  }
+
+  std::unique_lock<std::mutex> lock2(info->waiting_mutex);
+  return info->next_expected <= T::monotonic() || info->waiting_callbacks != 0;
+}
+
+template<class T, class D, class E>
+int32_t TimerManager<T, D, E>::add(const D& period, const std::function<void(const E&)>& callback, CallbackQueueInterface* callback_queue,
+                                   const VoidConstPtr& tracked_object, bool oneshot)
+{
+  TimerInfoPtr info(new TimerInfo);
+  info->period = period;
+  info->callback = callback;
+  info->callback_queue = callback_queue;
+  info->last_expected = T::monotonic();
+  info->next_expected = info->last_expected + period;
+  info->removed = false;
+  info->has_tracked_object = false;
+  info->waiting_callbacks = 0;
+  info->total_calls = 0;
+  info->oneshot = oneshot;
+  if (tracked_object)
+  {
+    info->tracked_object = tracked_object;
+    info->has_tracked_object = true;
+  }
+
+  {
+    std::unique_lock<std::mutex> lock(id_mutex_);
+    info->handle = id_counter_++;
+  }
+
+  {
+    std::unique_lock<std::mutex> lock(timers_mutex_);
+    timers_.push_back(info);
+
+    if (!thread_started_)
+    {
+      thread_ = std::thread(std::bind(&TimerManager::threadFunc, this));
+      thread_started_ = true;
+    }
+
+    {
+      std::unique_lock<std::mutex> lock(waiting_mutex_);
+      waiting_.push_back(info->handle);
+      waiting_.sort(std::bind(&TimerManager::waitingCompare, this, std::placeholders::_1, std::placeholders::_2));
+    }
+
+    new_timer_ = true;
+    timers_cond_.notify_all();
+  }
+
+  return info->handle;
+}
+
+template<class T, class D, class E>
+void TimerManager<T, D, E>::remove(int32_t handle)
+{
+  CallbackQueueInterface* callback_queue = 0;
+  uint64_t remove_id = 0;
+
+  {
+    std::unique_lock<std::mutex> lock(timers_mutex_);
+
+    typename V_TimerInfo::iterator it = timers_.begin();
+    typename V_TimerInfo::iterator end = timers_.end();
+    for (; it != end; ++it)
+    {
+      const TimerInfoPtr& info = *it;
+      if (info->handle == handle)
+      {
+        info->removed = true;
+        callback_queue = info->callback_queue;
+        remove_id = (uint64_t)info.get();
+        timers_.erase(it);
+        break;
+      }
+    }
+
+    {
+      std::unique_lock<std::mutex> lock2(waiting_mutex_);
+      // Remove from the waiting list if it's in it
+      L_int32::iterator it = std::find(waiting_.begin(), waiting_.end(), handle);
+      if (it != waiting_.end())
+      {
+        waiting_.erase(it);
+      }
+    }
+  }
+
+  if (callback_queue)
+  {
+    callback_queue->removeByID(remove_id);
+  }
+}
+
+template<class T, class D, class E>
+void TimerManager<T, D, E>::schedule(const TimerInfoPtr& info)
+{
+  std::unique_lock<std::mutex> lock(timers_mutex_);
+
+  if (info->removed)
+  {
+    return;
+  }
+
+  updateNext(info, T::monotonic());
+  {
+    std::unique_lock<std::mutex> lock(waiting_mutex_);
+
+    waiting_.push_back(info->handle);
+    // waitingCompare requires a lock on the timers_mutex_
+    waiting_.sort(std::bind(&TimerManager::waitingCompare, this, std::placeholders::_1, std::placeholders::_2));
+  }
+
+  new_timer_ = true;
+  timers_cond_.notify_one();
+}
+
+template<class T, class D, class E>
+void TimerManager<T, D, E>::updateNext(const TimerInfoPtr& info, const T& current_time)
+{
+  if (info->oneshot)
+  {
+    info->next_expected = T(INT_MAX, 999999999);
+  }
+  else
+  {
+    // Protect against someone having called setPeriod()
+    // If the next expected time is already past the current time
+    // don't update it
+    if (info->next_expected <= current_time)
+    {
+      info->last_expected = info->next_expected;
+      info->next_expected += info->period;
+    }
+
+    // detect time jumping forward, as well as callbacks that are too slow
+    if (info->next_expected + info->period < current_time)
+    {
+      info->next_expected = current_time;
+    }
+  }
+}
+
+template<class T, class D, class E>
+void TimerManager<T, D, E>::setPeriod(int32_t handle, const D& period)
+{
+  std::unique_lock<std::mutex> lock(timers_mutex_);
+  TimerInfoPtr info = findTimer(handle);
+
+  if (!info)
+  {
+    return;
+  }
+
+  {
+    std::unique_lock<std::mutex> lock(waiting_mutex_);
+    info->period = period;
+    info->next_expected = T::monotonic() + period;
+
+    waiting_.sort(std::bind(&TimerManager::waitingCompare, this, std::placeholders::_1, std::placeholders::_2));
+  }
+
+  new_timer_ = true;
+  timers_cond_.notify_one();
+}
+
+template<class T, class D, class E>
+void TimerManager<T, D, E>::threadFunc()
+{
+#ifndef _WIN32
+  prctl(PR_SET_NAME, "mros_timer_manager");
+#endif
+  
+  T current;
+  while (!quit_)
+  {
+    T sleep_end;
+
+    std::unique_lock<std::mutex> lock(timers_mutex_);
+
+    // detect time jumping backwards
+    if (T::monotonic() < current)
+    {
+      mros_log_debug("Time jumped backward, resetting timers");
+
+      current = T::monotonic();
+
+      typename V_TimerInfo::iterator it = timers_.begin();
+      typename V_TimerInfo::iterator end = timers_.end();
+      for (; it != end; ++it)
+      {
+        const TimerInfoPtr& info = *it;
+
+        // Timer may have been added after the time jump, so also check if time has jumped past its last call time
+        if (current < info->last_expected)
+        {
+          info->last_expected = current;
+          info->next_expected = current + info->period;
+        }
+      }
+    }
+
+    current = T::monotonic();
+
+    {
+      std::unique_lock<std::mutex> waitlock(waiting_mutex_);
+
+      if (waiting_.empty())
+      {
+        sleep_end = current + D(0.1);
+      }
+      else
+      {
+        TimerInfoPtr info = findTimer(waiting_.front());
+
+        while (!waiting_.empty() && info && info->next_expected <= current)
+        {
+          current = T::monotonic();
+
+          //mros_log_debug("Scheduling timer callback for timer [%d] of period [%f], [%f] off expected", info->handle, info->period.toSec(), (current - info->next_expected).toSec());
+          CallbackInterfacePtr cb(new TimerQueueCallback(this, info, info->last_expected, info->last_real, info->next_expected));
+          info->callback_queue->addCallback(cb, (uint64_t)info.get());
+
+          waiting_.pop_front();
+
+          if (waiting_.empty())
+          {
+            break;
+          }
+
+          info = findTimer(waiting_.front());
+        }
+
+        if (info)
+        {
+          sleep_end = info->next_expected;
+        }
+      }
+    }
+
+    while (!new_timer_ && T::monotonic() < sleep_end && !quit_)
+    {
+      // detect backwards jumps in time
+
+      if (T::monotonic() < current)
+      {
+        mros_log_debug("Time jumped backwards, breaking out of sleep");
+        break;
+      }
+
+      current = T::monotonic();
+
+      if (current >= sleep_end)
+      {
+        break;
+      }
+      
+      // On system time we can simply sleep for the rest of the wait time, since anything else requiring processing will
+      // signal the condition variable
+      int32_t remaining_time = std::max((int32_t)((sleep_end - current).toSec() * 1000.0f), 1);
+      timers_cond_.wait_until(lock,  std::chrono::system_clock::now() + std::chrono::milliseconds(remaining_time));
+    }
+
+    new_timer_ = false;
+  }
+}
+}
+}
+
+#endif

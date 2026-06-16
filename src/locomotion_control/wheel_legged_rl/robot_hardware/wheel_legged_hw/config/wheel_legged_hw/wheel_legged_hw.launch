@@ -1,0 +1,13 @@
+configure:
+  environment:
+    MROS_LOCALHOST_ONLY: 1
+    MROS_SIM_TIME: 0
+    GAZEBO_SIM: 0
+    MROS_LOG_SCREEN: 1
+
+mrosnode:
+  wheel_legged_hw:
+    path: wheel_legged_hw
+
+  dummyAS:
+    path: dummyAS

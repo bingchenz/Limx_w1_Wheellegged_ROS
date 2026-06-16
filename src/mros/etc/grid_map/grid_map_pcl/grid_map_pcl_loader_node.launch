@@ -1,0 +1,10 @@
+folder_path: "grid_map_pcl/data"
+pcd_filename: "input_cloud.pcd"
+config_file_path: "grid_map_pcl/parameters.yaml"
+map_mrosbag_topic: "grid_map"
+output_grid_map: "grid_map_pcl/data/input_cloud.bag"
+map_frame: "map"
+cloud_frame: "map"
+map_layer_name: "elevation"
+prefix: ""
+publish_point_cloud: true

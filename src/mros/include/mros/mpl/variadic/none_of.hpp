@@ -1,0 +1,40 @@
+#ifndef MROSMPL_VARIADIC_NONE_OF_HPP
+#define MROSMPL_VARIADIC_NONE_OF_HPP
+
+#include <type_traits>
+
+namespace mros {
+namespace mpl {
+namespace variadic {
+
+/**
+ * \ingroup VarNonModAlgs
+ * \class none_of
+ * \brief Determines whether none of the elements in the sequence satisfy the
+given predicate
+ * \param F the predicate, `F<T>::type::value` must be convertible to bool
+ * \param Args... the input sequence
+ * \return `none_of<...>::type` is a `std::integral_constant<bool,v>` where `v`
+is true iff none of the elements in the sequence satisfy the predicate `F`
+ * \sa mros::mpl::none_of
+ */
+template< template<class ... T> class F, class ... Args> struct none_of;
+
+template< template<class ... T> class F, class Head, class ... Args>
+struct none_of<F, Head, Args...> :
+        std::conditional <
+        F<Head>::type::value,
+        std::integral_constant<bool, false>,
+        typename none_of<F, Args...>::type >::type
+{};
+
+template< template<class ... T> class F> struct none_of<F> :
+        std::integral_constant<bool, true>
+{};
+
+
+} // namespace variadic
+} // namespace mpl
+} // namespace mros
+
+#endif // MROSMPL_VARIADIC_NONE_OF_HPP

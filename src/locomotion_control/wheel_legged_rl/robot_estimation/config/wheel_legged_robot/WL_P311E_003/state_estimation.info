@@ -1,0 +1,28 @@
+
+kalmanFilter
+{
+    wheelRadius                 0.127
+    imuProcessNoisePosition     0.02
+    imuProcessNoiseVelocity     0.02
+    footProcessNoisePosition    0.002
+    footSensorNoisePosition     0.005
+    footSensorNoiseVelocity     0.1
+    footHeightSensorNoise       0.005
+    trustWindow                 0.02
+}
+
+eeLinksName
+{
+   [0] "LF_wheel"
+   [1] "LH_wheel"
+   [2] "RF_wheel"
+   [3] "RH_wheel"
+}
+
+hipJointsName
+{
+   [0] "LF_HAA"
+   [1] "LH_HAA"
+   [2] "RF_HAA"
+   [3] "RH_HAA"
+}

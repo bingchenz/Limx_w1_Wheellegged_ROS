@@ -1,0 +1,30 @@
+# robotlogger params
+#
+"bigdata_uploaded": 0          # Whether to upload to the cloud
+"bigdata_upload_url": ""       # upload url
+"bigdata_compression": ""      # Use "lz4" or "gzip" compression
+"bigdata_mac_name": "enp1s0"   # Network device name
+"bigdata_treatment_timer": 5   # Post-treatment check timer(seconds)
+
+"bigdata_diag_path": "/home/limx/bigdata/diag"
+"bigdata_diag_prefix": ""      # Prepend PREFIX to beginning of file name
+"bigdata_diag_file_size": 5    # The maximum size of the file to record(MB)
+"bigdata_diag_dir_size": 100   # Maximum allowed space on recording directory(MB)
+"bigdata_diag_duration": -1    # Record a file of maximum duration in seconds, defualt: -1, unlimited
+
+"bigdata_log_path": "/home/limx/bigdata/log"
+"bigdata_log_prefix": ""     # Prepend PREFIX to beginning of file name
+"bigdata_log_file_size": 5   # The maximum size of the file to record(MB)
+"bigdata_log_dir_size": 100  # Maximum allowed space on recording directory(MB)
+"bigdata_log_duration": -1   # Record a file of maximum duration in seconds, defualt: -1, unlimited
+
+"bigdata_bag_path": "/home/limx/bigdata/bag"
+"bigdata_bag_prefix": ""      # Prepend PREFIX to beginning of file name
+"bigdata_bag_file_size": 1024   # The maximum size of the file to record(MB)
+"bigdata_bag_duration": 300    # Record a file of maximum duration in seconds, defualt: -1, unlimited
+"bigdata_bag_dir_size": 10240   # Maximum allowed space on recording directory(MB)
+"bigdata_bag_recorded": 1     # Whether to turn on the recorder
+"bigdata_bag_compression": "lz4"  # Use "lz4" or "bz2" compression
+"bigdata_bag_master_topic": ""      # Start recording only if the master topic has data
+"bigdata_bag_master_timeout": -1    # Stop recording if the master topic has no data for this duration (seconds)
+"bigdata_bag_record_topic": "/wheel_legged_robot/currentState /wheel_legged_robot/desiredBaseTrajectory /tf /tf_static /wheel_legged_robot/optimizedStateTrajectory /wheel_legged_robot_mpc_observation /wheel_legged_robot/desiredBaseTrajectory_array /wheel_legged_robot_mpc_target /odom /RobotStateWheel /ImuData /RobotCmdWheel /Odometry /elevation_mapping/planar_terrain /elevation_mapping/filtered_map /clock /foot_placement /cloud_registered"  # Topic to record

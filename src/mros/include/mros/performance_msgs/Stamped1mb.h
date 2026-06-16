@@ -1,0 +1,118 @@
+#ifndef _MROS_MSG_performance_msgs_Stamped1mb_h
+#define _MROS_MSG_performance_msgs_Stamped1mb_h
+
+#include <stdint.h>
+#include <string>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include "mros/os/msg.h"
+#include "mros/std_msgs/Header.h"
+
+namespace mros
+{
+namespace performance_msgs
+{
+
+  class Stamped1mb : public mros::Msg
+  {
+    public:
+      typedef mros::std_msgs::Header _header_type;
+      _header_type header;
+      typedef int8_t _data_type;
+      std::vector<_data_type> data;
+
+
+
+    Stamped1mb():
+      header(),
+      data(1048576, 0)
+    {
+    }
+
+    virtual int serialize(unsigned char *__outbuffer__, int __count__) const
+    {
+      (void)__count__;
+      int __offset__ = 0;
+      __offset__ += this->header.serialize(__outbuffer__ + __offset__, __count__ - __offset__);
+      memcpy(__outbuffer__ + __offset__, this->data.data(), 1048576 * 1);
+      __offset__ += 1048576 * 1;
+      return __offset__;
+    }
+
+    virtual int deserialize(unsigned char *__inbuffer__, int __count__)
+    {
+      (void)__count__;
+      int __offset__ = 0;
+      __offset__ += this->header.deserialize(__inbuffer__ + __offset__, __count__ - __offset__);
+      memcpy(this->data.data(), __inbuffer__ + __offset__, 1048576 * 1);
+      __offset__ += 1048576 * 1;
+      return __offset__;
+    }
+
+    virtual int serializedLength() const
+    {
+      int __length_ = 0;
+      __length_ += this->header.serializedLength();
+      __length_ += 1048576 * 1;
+      return __length_;
+    }
+
+    void parse(Msg* __msg__, const std::string& __json__)
+    {
+      try {
+        mros::json::Object __root__;
+        std::istringstream __stream__(__json__);
+        mros::json::Reader::Read(__root__, __stream__);
+        std::stringstream __stream_header__;
+        mros::json::Writer::Write(__root__["header"], __stream_header__);
+        ((Stamped1mb*)__msg__)->header.parse(&((Stamped1mb*)__msg__)->header, __stream_header__.str());
+        mros::json::Array __array_data__ = mros::json::Array(__root__["data"]);
+        ((Stamped1mb*)__msg__)->data.resize(1048576); 
+        for( uint32_t i = 0; i < __array_data__.Size() && i < 1048576; i++) {
+          ((Stamped1mb*)__msg__)->data[i] = mros::json::Number(__root__["data"][i]).Value();
+        }
+      } catch (const std::exception& e) {
+        std::cout << "Caught mros::json::Exception: " << e.what() << std::endl;
+      }
+    }
+    virtual const std::string echo() const
+    {
+      std::string __echo__ = "{";
+      __echo__ += "\"header\":";
+      __echo__ += this->header.echo();
+      __echo__ += ",";
+      __echo__ += "\"data\":[";
+      for( uint32_t i = 0; i < 1048576; i++) {
+        if( i == (1048576 - 1)) {
+          std::stringstream ss_datai; ss_datai <<(int16_t)data[i] <<"";
+          __echo__ += ss_datai.str();
+        } else {
+          std::stringstream ss_datai; ss_datai <<(int16_t)data[i] <<",";
+          __echo__ += ss_datai.str();
+        }
+      }
+      __echo__ += "]";
+      __echo__ += "}";
+      return __echo__;
+    }
+
+    virtual const Msg* getHeader() const { return &header; }
+    virtual const std::string getType() const { return "performance_msgs/Stamped1mb"; }
+    static std::string getTypeStatic(){ return "performance_msgs/Stamped1mb"; }
+    virtual const std::string getMD5() const { return "ce33810b8f6b6600eac8b0d2da5a0db0"; }
+    static std::string getMD5Static(){ return "ce33810b8f6b6600eac8b0d2da5a0db0"; }
+    virtual const std::string getDefinition() const { return "std_msgs/Header header\nbyte[1048576] data\n================================================================================\nMSG: std_msgs/Header\nuint32 seq\ntime stamp\nstring frame_id\n"; }
+    static std::string getDefinitionStatic(){ return "std_msgs/Header header\nbyte[1048576] data\n================================================================================\nMSG: std_msgs/Header\nuint32 seq\ntime stamp\nstring frame_id\n"; }
+    static bool hasHeader(){ return true; }
+    typedef std::shared_ptr<mros::performance_msgs::Stamped1mb> Ptr;
+    typedef std::shared_ptr<mros::performance_msgs::Stamped1mb const> ConstPtr;
+  };
+
+
+typedef std::shared_ptr<mros::performance_msgs::Stamped1mb> Stamped1mbPtr;
+typedef std::shared_ptr<mros::performance_msgs::Stamped1mb const> Stamped1mbConstPtr;
+
+}
+}
+#endif

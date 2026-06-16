@@ -1,0 +1,60 @@
+Tue Jan  6 02:35:07 2026
+ERROR: could not initialize GLFW
+
+Tue Jan  6 02:37:28 2026
+ERROR: could not initialize GLFW
+
+Tue Jan  6 02:38:56 2026
+ERROR: could not initialize GLFW
+
+Tue Jan  6 02:39:39 2026
+ERROR: could not initialize GLFW
+
+Tue Jan  6 02:40:20 2026
+ERROR: could not initialize GLFW
+
+Wed Jan 21 09:39:08 2026
+ERROR: could not initialize GLFW
+
+Wed Jan 21 09:39:33 2026
+ERROR: could not initialize GLFW
+
+Wed Jan 21 09:40:18 2026
+ERROR: could not initialize GLFW
+
+Wed Jan 21 09:42:33 2026
+ERROR: could not initialize GLFW
+
+Wed Jan 21 09:46:39 2026
+ERROR: could not initialize GLFW
+
+Wed Jan 21 09:49:56 2026
+ERROR: could not initialize GLFW
+
+Thu Jan 22 03:13:03 2026
+ERROR: could not initialize GLFW
+
+Wed Jan 28 10:50:01 2026
+ERROR: could not initialize GLFW
+
+Wed Jan 28 12:02:34 2026
+ERROR: could not initialize GLFW
+
+Wed Feb  4 09:23:53 2026
+ERROR: could not initialize GLFW
+
+Thu Jun 11 07:52:28 2026
+ERROR: could not initialize GLFW
+
+Thu Jun 11 08:00:36 2026
+ERROR: could not initialize GLFW
+
+Thu Jun 11 08:02:40 2026
+ERROR: could not initialize GLFW
+
+Thu Jun 11 08:03:44 2026
+ERROR: could not initialize GLFW
+
+Thu Jun 11 08:04:46 2026
+ERROR: could not initialize GLFW
+

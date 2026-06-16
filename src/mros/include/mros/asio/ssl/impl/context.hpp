@@ -1,0 +1,67 @@
+//
+// ssl/impl/context.hpp
+// ~~~~~~~~~~~~~~~~~~~~
+//
+// Copyright (c) 2005 Voipster / Indrek dot Juhani at voipster dot com
+// Copyright (c) 2005-2021 Christopher M. Kohlhoff (chris at kohlhoff dot com)
+//
+// Distributed under the Boost Software License, Version 1.0. (See accompanying
+// file LICENSE_1_0.txt or copy at http://www.boost.org/LICENSE_1_0.txt)
+//
+
+#ifndef ASIOMROS_SSL_IMPL_CONTEXT_HPP
+#define ASIOMROS_SSL_IMPL_CONTEXT_HPP
+
+#if defined(_MSC_VER) && (_MSC_VER >= 1200)
+# pragma once
+#endif // defined(_MSC_VER) && (_MSC_VER >= 1200)
+
+#include "mros/asio/detail/config.hpp"
+
+#include "mros/asio/detail/throw_error.hpp"
+
+#include "mros/asio/detail/push_options.hpp"
+
+namespace mrosasio {
+namespace ssl {
+
+template <typename VerifyCallback>
+void context::set_verify_callback(VerifyCallback callback)
+{
+  mrosasio::error_code ec;
+  this->set_verify_callback(callback, ec);
+  mrosasio::detail::throw_error(ec, "set_verify_callback");
+}
+
+template <typename VerifyCallback>
+ASIOMROS_SYNC_OP_VOID context::set_verify_callback(
+    VerifyCallback callback, mrosasio::error_code& ec)
+{
+  do_set_verify_callback(
+      new detail::verify_callback<VerifyCallback>(callback), ec);
+  ASIOMROS_SYNC_OP_VOID_RETURN(ec);
+}
+
+template <typename PasswordCallback>
+void context::set_password_callback(PasswordCallback callback)
+{
+  mrosasio::error_code ec;
+  this->set_password_callback(callback, ec);
+  mrosasio::detail::throw_error(ec, "set_password_callback");
+}
+
+template <typename PasswordCallback>
+ASIOMROS_SYNC_OP_VOID context::set_password_callback(
+    PasswordCallback callback, mrosasio::error_code& ec)
+{
+  do_set_password_callback(
+      new detail::password_callback<PasswordCallback>(callback), ec);
+  ASIOMROS_SYNC_OP_VOID_RETURN(ec);
+}
+
+} // namespace ssl
+} // namespace mrosasio
+
+#include "mros/asio/detail/pop_options.hpp"
+
+#endif // ASIOMROS_SSL_IMPL_CONTEXT_HPP

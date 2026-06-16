@@ -1,0 +1,214 @@
+/* 设置窗口背景和字体颜色 */
+QWidget {
+    background-color: #333333;
+    color: #FFFFFF;
+}
+
+/* 设置工具栏和菜单栏的背景和字体颜色 */
+QToolBar, QMenuBar {
+    background-color: #444444;
+    color: #FFFFFF;
+    border: none;
+}
+
+/* 设置菜单项的背景和字体颜色 */
+QMenuBar::item {
+    background-color: #444444;
+    color: #FFFFFF;
+    padding: 5px;
+    border: none;
+}
+
+/* 设置菜单项的悬停状态 */
+QMenuBar::item:selected {
+    background-color: #555555;
+}
+
+/* 设置工具栏的悬停和按下状态 */
+QToolBar::handle:hover, QToolBar::handle:pressed {
+    background-color: #555555;
+    border: none;
+}
+
+/* 设置状态栏的背景和字体颜色 */
+QStatusBar {
+    background-color: #444444;
+    color: #FFFFFF;
+    border: none;
+}
+
+/* 设置工具栏、状态栏和菜单栏的分隔线样式 */
+QToolBar::separator, QMenu::separator {
+    background-color: #555555;
+    width: 1px;
+    height: 20px;
+}
+
+/* 设置分隔符的样式 */
+QSplitter::handle {
+    background-color: #555555;
+    width: 5px;
+    height: 5px;
+}
+
+/* 设置分隔符的横向和纵向样式 */
+QSplitter::handle:horizontal {
+    margin-top: -2px;
+    margin-bottom: -2px;
+}
+
+QSplitter::handle:vertical {
+    margin-left: -2px;
+    margin-right: -2px;
+}
+
+/* 设置工具栏按钮的悬停和按下状态 */
+QToolButton:hover, QToolButton:pressed {
+    background-color: #555555;
+    border: none;
+}
+
+/* 设置QTreeView中item的样式 */
+QTreeView::item {
+    padding: 5px;
+    background-color: #333333;
+    color: #FFFFFF;
+    border: none;
+}
+
+/* 设置QTreeView中item的悬停状态 */
+QTreeView::item:hover {
+    background-color: #444444;
+}
+
+/* 设置QTreeView中item的选中状态 */
+QTreeView::item:selected {
+    background-color: #555555;
+}
+
+/* 设置QTreeView中分支的样式 */
+QTreeView::branch:closed:has-children {
+    image: url(:/icons/arrow-right-white.png);
+}
+
+QTreeView::branch:open:has-children {
+    image: url(:/icons/arrow-down-white.png);
+}
+
+/* 设置QHeaderView的样式 */
+QHeaderView {
+    background-color: #444444;
+    border: none;
+    height: 30px;
+}
+
+/* 设置QHeaderView的section的样式 */
+QHeaderView::section {
+    background-color: #444444;
+    color: #FFFFFF;
+    padding: 5px;
+    border: none;
+}
+
+QHeaderView::section:first {
+    border-left: 1px solid #555555;
+}
+
+QHeaderView::section:last {
+    border-right: 1px solid #555555;
+}
+
+QHeaderView::section:middle {
+    border-left: 1px solid #555555;
+}
+
+/* 设置QTabBar的样式 */
+QTabBar {
+background-color: #444444;
+color: #FFFFFF;
+border: none;
+height: 30px;
+}
+
+/* 设置QTabBar中tab的样式 */
+QTabBar::tab {
+padding: 5px;
+border: none;
+}
+
+QTabBar::tab:selected {
+background-color: #555555;
+}
+
+/* 设置QTabWidget中的Tab页的背景和字体颜色 */
+QTabWidget::pane {
+background-color: #333333;
+border: none;
+}
+
+/* 设置QLineEdit中的文本样式 */
+QLineEdit {
+background-color: #555555;
+color: #FFFFFF;
+padding: 5px;
+border: none;
+}
+
+/* 设置QSpinBox和QDoubleSpinBox的样式 */
+QSpinBox, QDoubleSpinBox {
+background-color: #555555;
+color: #FFFFFF;
+padding: 5px;
+border: none;
+}
+
+/* 设置QCheckBox和QRadioButton的样式 */
+QCheckBox, QRadioButton {
+color: #FFFFFF;
+}
+
+QCheckBox::indicator, QRadioButton::indicator {
+width: 20px;
+height: 20px;
+}
+
+QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked {
+border: 2px solid #FFFFFF;
+background-color: #333333;
+}
+
+QCheckBox::indicator:checked, QRadioButton::indicator:checked {
+border: 2px solid #FFFFFF;
+background-color: #FFFFFF;
+}
+
+/* 设置QPushButton的样式 */
+QPushButton {
+background-color: #555555;
+color: #FFFFFF;
+padding: 5px;
+border: none;
+}
+
+QPushButton:hover, QPushButton:pressed {
+background-color: #444444;
+}
+
+/* 设置QToolBox的样式 */
+QToolBox {
+background-color: #333333;
+color: #FFFFFF;
+border: none;
+}
+
+/* 设置QToolBox中tab的样式 */
+QToolBox::tab {
+background-color: #444444;
+color: #FFFFFF;
+border: none;
+padding: 5px;
+}
+
+QToolBox::tab:selected {
+background-color: #555555;
+}

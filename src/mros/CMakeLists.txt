@@ -1,0 +1,28 @@
+cmake_minimum_required(VERSION 3.5)
+
+project(mroslib)
+
+find_package(ament_cmake QUIET)
+
+if(WIN32)
+  install(DIRECTORY lib/win/bin DESTINATION ${CMAKE_INSTALL_PREFIX} USE_SOURCE_PERMISSIONS)
+  install(DIRECTORY lib/win/lib DESTINATION ${CMAKE_INSTALL_PREFIX})
+else()
+  if(${CMAKE_SYSTEM_PROCESSOR} MATCHES "aarch64")
+    install(DIRECTORY lib/aarch64/lib DESTINATION ${CMAKE_INSTALL_PREFIX})
+    install(DIRECTORY lib/aarch64/bin DESTINATION ${CMAKE_INSTALL_PREFIX} USE_SOURCE_PERMISSIONS)
+  elseif(${CMAKE_SYSTEM_PROCESSOR} STREQUAL "arm")
+    install(DIRECTORY lib/arm32/lib DESTINATION ${CMAKE_INSTALL_PREFIX})
+    install(DIRECTORY lib/arm32/bin DESTINATION ${CMAKE_INSTALL_PREFIX} USE_SOURCE_PERMISSIONS)
+  else()
+    install(DIRECTORY lib/amd64/lib DESTINATION ${CMAKE_INSTALL_PREFIX})
+    install(DIRECTORY lib/amd64/bin DESTINATION ${CMAKE_INSTALL_PREFIX} USE_SOURCE_PERMISSIONS)
+  endif()
+endif()
+
+install(DIRECTORY include DESTINATION ${CMAKE_INSTALL_PREFIX})
+install(DIRECTORY etc DESTINATION ${CMAKE_INSTALL_PREFIX})
+
+if(ament_cmake_FOUND)
+  ament_package()
+endif()

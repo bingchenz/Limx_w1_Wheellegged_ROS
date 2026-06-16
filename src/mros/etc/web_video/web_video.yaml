@@ -1,0 +1,11 @@
+port: 11314
+verbose: true
+address: "0.0.0.0"
+server_threads: 1
+publish_rate: -1.0
+
+# start usb_cam
+start_usb_cam: true
+
+# [mjpeg, png, mros_compressed, vp8, h264, vp9]
+default_stream_type: "mjpeg"

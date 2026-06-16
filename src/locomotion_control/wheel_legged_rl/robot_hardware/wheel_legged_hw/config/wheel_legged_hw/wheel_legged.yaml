@@ -1,0 +1,18 @@
+wheel_legged_hw:
+  loop_frequency: 500
+  cycle_time_error_threshold: 0.002
+  thread_priority: 0
+  power_limit: 6
+  contact_threshold: 40
+
+imu: "limx_imu"
+# robot model
+robot_name: "wheel_legged_robot"
+# legged_robot_description: "wheel_legged_robot_description/urdf/"
+
+# controller parameters
+controller_type: "wheel_legged_controllers"
+
+# controller managers
+controllers_plugins: "robot_controllers_plugins.xml"
+controllers_hwi:     "wheel_legged_controllers/wheel_legged_hwi.yaml"

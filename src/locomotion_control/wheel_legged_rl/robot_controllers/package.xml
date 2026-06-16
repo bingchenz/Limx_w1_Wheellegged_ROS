@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>robot_controllers</name>
+  <version>0.0.1</version>
+  <description>robot_controllers</description>
+  <maintainer email="fupinjun@limxdynamics.com">fupinjun</maintainer>
+  <license>Apache License 2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <build_depend>mroslib</build_depend>
+  <build_depend>robot_common</build_depend>
+  <build_depend>legged_robot_interface</build_depend>
+  <build_depend>wheel_legged_robot_interface</build_depend>
+  <build_depend>robot_estimation</build_depend>
+  <build_depend>robot_wbc</build_depend>
+  <build_depend>controller_interface</build_depend>
+  <build_depend>ocs2_legged_robot_mros</build_depend>
+  <build_depend>switched_system_mros</build_depend>
+  <build_depend>ocs2_self_collision_visualization</build_depend>
+  <build_depend>mroscontrol</build_depend>
+  <build_depend>contact_detection</build_depend>
+  <build_depend>motion_service</build_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

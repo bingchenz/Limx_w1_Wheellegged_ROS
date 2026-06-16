@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>wheel_legged_hw</name>
+  <version>0.0.1</version>
+  <description>wheel_legged_hw</description>
+  <maintainer email="fupinjun@limxdynamics.com">fupinjun</maintainer>
+  <license>Apache License 2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <build_depend>mroslib</build_depend>
+  <build_depend>robot_hw</build_depend>
+  <build_depend>ocs2_legged_robot</build_depend>
+  <build_depend>wheel_legged_robot_interface</build_depend>
+  <build_depend>motion_service</build_depend>
+  <build_depend>rbtcommon</build_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

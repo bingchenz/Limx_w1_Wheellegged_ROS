@@ -1,0 +1,6 @@
+#ifndef MROS_CLASS_LOADER__MULTI_LIBRARY_CLASS_LOADER_H_
+#define MROS_CLASS_LOADER__MULTI_LIBRARY_CLASS_LOADER_H_
+
+#include "mros/class_loader/multi_library_class_loader.hpp"
+
+#endif  // MROS_CLASS_LOADER__MULTI_LIBRARY_CLASS_LOADER_H_

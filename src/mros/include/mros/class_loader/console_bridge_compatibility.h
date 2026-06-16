@@ -1,0 +1,6 @@
+#ifndef MROS_CLASS_LOADER__CONSOLE_BRIDGE_COMPATIBILITY_H_
+#define MROS_CLASS_LOADER__CONSOLE_BRIDGE_COMPATIBILITY_H_
+
+#include "mros/class_loader/console_bridge_compatibility.hpp"
+
+#endif  // MROS_CLASS_LOADER__CONSOLE_BRIDGE_COMPATIBILITY_H_

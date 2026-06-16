@@ -1,0 +1,6 @@
+#ifndef MROS_CLASS_LOADER__CLASS_LOADER_EXCEPTIONS_H_
+#define MROS_CLASS_LOADER__CLASS_LOADER_EXCEPTIONS_H_
+
+#include "mros/class_loader/exceptions.hpp"
+
+#endif  // MROS_CLASS_LOADER__CLASS_LOADER_EXCEPTIONS_H_

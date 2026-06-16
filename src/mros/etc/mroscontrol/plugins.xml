@@ -1,0 +1,165 @@
+<library path="lib/libmroscontrol">
+  <!-- Transmission types -->
+  <class name="transmission_interface/SimpleTransmission"
+         type="mros::transmission_interface::SimpleTransmissionLoader"
+         base_class_type="mros::transmission_interface::TransmissionLoader">
+    <description>
+      Load from a URDF description the configuration of a simple transmission.
+    </description>
+  </class>
+
+  <class name="transmission_interface/DifferentialTransmission"
+         type="mros::transmission_interface::DifferentialTransmissionLoader"
+         base_class_type="mros::transmission_interface::TransmissionLoader">
+    <description>
+      Load from a URDF description the configuration of a differential transmission.
+    </description>
+  </class>
+
+  <class name="transmission_interface/FourBarLinkageTransmission"
+         type="mros::transmission_interface::FourBarLinkageTransmissionLoader"
+         base_class_type="mros::transmission_interface::TransmissionLoader">
+    <description>
+      Load from a URDF description the configuration of a four-bar linkage transmission.
+    </description>
+  </class>
+
+  <!-- Hardware interfaces -->
+  <class name="hardware_interface/JointStateInterface"
+         type="mros::transmission_interface::JointStateInterfaceProvider"
+         base_class_type="mros::transmission_interface::RequisiteProvider">
+    <description>
+      Deal with hardware interface specifics when loading a transmission interface from URDF.
+      JointStateInterface specialization.
+    </description>
+  </class>
+
+  <class name="hardware_interface/PositionJointInterface"
+         type="mros::transmission_interface::PositionJointInterfaceProvider"
+         base_class_type="mros::transmission_interface::RequisiteProvider">
+    <description>
+      Deal with hardware interface specifics when loading a transmission interface from URDF.
+      PositionJointInterface specialization.
+    </description>
+  </class>
+
+  <class name="hardware_interface/VelocityJointInterface"
+         type="mros::transmission_interface::VelocityJointInterfaceProvider"
+         base_class_type="mros::transmission_interface::RequisiteProvider">
+    <description>
+      Deal with hardware interface specifics when loading a transmission interface from URDF.
+      VelocityJointInterface specialization.
+    </description>
+  </class>
+
+  <class name="hardware_interface/EffortJointInterface"
+         type="mros::transmission_interface::EffortJointInterfaceProvider"
+         base_class_type="mros::transmission_interface::RequisiteProvider">
+    <description>
+      Deal with hardware interface specifics when loading a transmission interface from URDF.
+      EffortJointInterface specialization.
+    </description>
+  </class>
+
+  <class name="hardware_interface/BiDirectionalPositionJointInterface"
+         type="mros::transmission_interface::BiDirectionalPositionJointInterfaceProvider"
+         base_class_type="mros::transmission_interface::RequisiteProvider">
+    <description>
+      Deal with hardware interface specifics when loading a transmission interface from URDF.
+      BiDirectionalPositionJointInterface specialization.
+    </description>
+  </class>
+
+  <class name="hardware_interface/BiDirectionalVelocityJointInterface"
+         type="mros::transmission_interface::BiDirectionalVelocityJointInterfaceProvider"
+         base_class_type="mros::transmission_interface::RequisiteProvider">
+    <description>
+      Deal with hardware interface specifics when loading a transmission interface from URDF.
+      BiDirectionalVelocityJointInterface specialization.
+    </description>
+  </class>
+
+  <class name="hardware_interface/BiDirectionalEffortJointInterface"
+         type="mros::transmission_interface::BiDirectionalEffortJointInterfaceProvider"
+         base_class_type="mros::transmission_interface::RequisiteProvider">
+    <description>
+      Deal with hardware interface specifics when loading a transmission interface from URDF.
+      BiDirectionalEffortJointInterface specialization.
+    </description>
+  </class>
+
+  <!-- Controller -->
+  <class name="joint_state_controller/JointStateController" type="mros::joint_state_controller::JointStateController" base_class_type="mros::controller_interface::ControllerBase">
+  <description>
+    The joint state controller publishes the current joint state as a sensor_msgs/JointState message. The joint state controller expects a JointStateInterface type of hardware interface.
+  </description>
+  </class>
+  
+  <!-- Tests types -->
+  <class name="combined_robot_hw_tests/MyRobotHW1" type="mros::combined_robot_hw_tests::MyRobotHW1" base_class_type="mros::hardware_interface::RobotHW">
+  <description>
+    A type of RobotHW
+  </description>
+  </class>
+  
+  <class name="combined_robot_hw_tests/MyRobotHW2" type="mros::combined_robot_hw_tests::MyRobotHW2" base_class_type="mros::hardware_interface::RobotHW">
+  <description>
+    A type of RobotHW
+  </description>
+  </class>
+  
+  <class name="combined_robot_hw_tests/MyRobotHW3" type="mros::combined_robot_hw_tests::MyRobotHW3" base_class_type="mros::hardware_interface::RobotHW">
+  <description>
+    A type of RobotHW
+  </description>
+  </class>
+  
+  <class name="combined_robot_hw_tests/MyRobotHW4" type="mros::combined_robot_hw_tests::MyRobotHW4" base_class_type="mros::hardware_interface::RobotHW">
+  <description>
+    A type of RobotHW
+  </description>
+  </class>
+  <class name="controller_manager_tests/EffortTestController" type="mros::controller_manager_tests::EffortTestController" base_class_type="mros::controller_interface::ControllerBase">
+  <description>
+    The effort test controller expects a JointEffortCommandInterface type of hardware interface.
+  </description>
+  </class>
+
+  <class name="controller_manager_tests/MyDummyController" type="mros::controller_manager_tests::MyDummyController" base_class_type="mros::controller_interface::ControllerBase">
+  <description>
+    This is a stub controller that uses an interface that likely no-one will support.
+  </description>
+  </class>
+
+  <class name="controller_manager_tests/VelEffController" type="mros::controller_manager_tests::VelEffController" base_class_type="mros::controller_interface::ControllerBase">
+  <description>
+    This is a multi-interface controller claiming resources from two required interfaces.
+  </description>
+  </class>
+
+  <class name="controller_manager_tests/PosEffController" type="mros::controller_manager_tests::PosEffController" base_class_type="mros::controller_interface::ControllerBase">
+  <description>
+    This is a multi-interface controller claiming resources from two required interfaces.
+    One of the interfaces is not exposed by the robot in this test suite.
+  </description>
+  </class>
+
+  <class name="controller_manager_tests/PosEffOptController" type="mros::controller_manager_tests::PosEffOptController" base_class_type="mros::controller_interface::ControllerBase">
+  <description>
+    This is a multi-interface controller claiming resources from two required interfaces. Interfaces are not required,
+    but optional.
+  </description>
+  </class>
+
+  <class name="controller_manager_tests/ExtensibleController" type="mros::controller_manager_tests::ExtensibleController" base_class_type="mros::controller_interface::ControllerBase">
+  <description>
+    This is a base controller with a virtual method to enable extending. It requires a single velocity interface.
+  </description>
+  </class>
+
+  <class name="controller_manager_tests/DerivedController" type="mros::controller_manager_tests::DerivedController" base_class_type="mros::controller_interface::ControllerBase">
+  <description>
+    This controller extends ExtensibleController, overriding the supplied virtual method and also requiring an additional effort interface.
+  </description>
+  </class>
+</library>

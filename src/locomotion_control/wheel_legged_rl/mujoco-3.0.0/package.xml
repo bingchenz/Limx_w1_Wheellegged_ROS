@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>mujoco_sim</name>
+  <version>0.0.1</version>
+  <description>mujoco simulation platform</description>
+  <maintainer email="roddywang@limxdynamics.com">roddy wang</maintainer>
+  <license>Apache License 2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <build_depend>mroslib</build_depend>
+  <build_depend>rbtcommon</build_depend>
+  <build_depend>thirdparty</build_depend>
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

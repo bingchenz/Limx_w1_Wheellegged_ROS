@@ -1,0 +1,6 @@
+#ifndef MROS_CLASS_LOADER__CLASS_LOADER_REGISTER_MACRO_H_
+#define MROS_CLASS_LOADER__CLASS_LOADER_REGISTER_MACRO_H_
+
+#include "mros/class_loader/register_macro.hpp"
+
+#endif  // MROS_CLASS_LOADER__CLASS_LOADER_REGISTER_MACRO_H_

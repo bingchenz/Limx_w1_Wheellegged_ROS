@@ -1,0 +1,14 @@
+# new controller
+joint_controller:
+  type: controller/JointController
+ik_controller:
+  type: controller/IKController
+wheel_legged_controller:
+  type: wheel_legged/WheelLeggedController
+Wheel_controller:
+  type: wheel_legged/WheelController
+slope_controller:
+  type: wheel_legged/SlopeController
+
+Threshold_controller:
+  type: wheel_legged/ThresholdController

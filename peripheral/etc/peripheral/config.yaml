@@ -1,0 +1,37 @@
+robot_type: 2 #1:wheeled-legged 2:legged 3:kilox
+#with_kilox: 1 #
+#chassis_ip: 192.168.11.100
+#chassis_port: 2002
+
+joystick_type: 0 #0:without algorithm_service 1:with algorithm_service
+enable_joystick_pub: 1 #0:disable 1:enable publish topic /joystick
+joystick_pub_topic: /joystick #joystick publish topic name
+user_op_timeout: 600 #user remote control timeout
+#enable_lose_signal: 0 #0:disable lose signal #1:enable lose signal
+#device_path: "/dev/ttyACM" #serial device path prefix
+device_path_h16: "/dev/ttyUSB1" #serial device path
+enable_h16: 0
+enable_rl: 1
+#debug_h16: 1
+#check_voltage_current: 0 #0:disable !0:enable check voltage and current
+#print_device_status_duration: 30 #print device status duration(signal strength,voltage,current)
+#low_battery_voltage: 0 
+#high_battery_voltage: 0 
+#low_motor_voltage: 0 
+#high_motor_voltage: 0 
+#low_pc1_voltage: 0
+#high_pc1_voltage: 1
+#low_pc2_voltage: 0
+#high_pc2_voltage: 0
+#low_motor_current: 0
+#high_motor_current: 0
+#low_pc1_current: 0
+#high_pc1_current: 0
+#left_min_x:  1 
+#left_max_x:  2045
+#left_min_y:  1
+#left_max_y:  2045
+#right_min_x: 1 
+#right_max_x: 2045
+#right_min_y: 1
+#right_max_y: 2045

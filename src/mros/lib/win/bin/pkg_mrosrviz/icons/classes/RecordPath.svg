@@ -1,0 +1,15 @@
+<svg width="60" height="60" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+ <!-- Created with Method Draw - http://github.com/duopixel/Method-Draw/ -->
+ <g>
+  <title>background</title>
+  <rect fill="#fff" id="canvas_background" height="62" width="62" y="-1" x="-1"/>
+  <g display="none" overflow="visible" y="0" x="0" height="100%" width="100%" id="canvasGrid">
+   <rect fill="url(#gridpattern)" stroke-width="0" y="0" x="0" height="100%" width="100%"/>
+  </g>
+ </g>
+ <g>
+  <title>Layer 1</title>
+  <image stroke="null" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAAZiS0dEAP8A/wD/oL2nkwAAAAlwSFlzAAALEwAACxMBAJqcGAAAAAd0SU1FB9wHFxIFMeXNRqMAAAAZdEVYdENvbW1lbnQAQ3JlYXRlZCB3aXRoIEdJTVBXgQ4XAAAA5klEQVQ4y73SsSuFURjH8c99e5cbXcU/cRS74Q5SN0YpuxJlU9d0FwtGZVX+A6vpbuwGGY6ymklhwTV46Vx6y6E8deqcp+f7+53zPIc/RiObiBYwi1uclb8wXcNStV9tZLqP4gatKjNdZLpvJfCV4LLIcF9BL8nsQ1lTPIEOJjGCeUwlFac4+i4QNbGDDTRr7nKBZcHL8BjfG9THTA34iEP0BE/D/yAqKnguAc5xggdcoy+4/6r68YTNBH5FFweCwU+6Oy66Ew2qtZ0z1wLrGPuUYzdXYDE57wmecwRKtKvOd3Dsv+MN6kwvBCaWlMwAAAAASUVORK5CYII=" id="svg_1" height="51.342462" width="53.397263" y="8.438358" x="5.835616"/>
+  <path stroke="#000" id="svg_2" d="m32.362071,3.906543l-5.192355,0l0,-2.239241l-12.980888,0l0,2.239241l-5.192355,0c-1.528629,0 -2.769256,1.337573 -2.769256,2.985654l0,15.488082c0,1.648081 1.240627,2.985654 2.769256,2.985654l23.365598,0c1.528629,0 2.769256,-1.337573 2.769256,-2.985654l0,-15.488082c0,-1.648081 -1.240627,-2.985654 -2.769256,-2.985654zm-11.683491,19.778468c-4.627427,0 -8.390846,-4.058997 -8.390846,-9.048026c0,-4.989029 3.763419,-9.049519 8.390846,-9.049519s8.393615,4.06049 8.393615,9.049519c0,4.989029 -3.767573,9.048026 -8.393615,9.048026zm0,-15.113383c-3.107105,0 -5.624359,2.715453 -5.624359,6.063864c0,3.349904 2.518638,6.063864 5.624359,6.063864c3.107105,0 5.624359,-2.71396 5.624359,-6.063864c0.001385,-3.348411 -2.515869,-6.063864 -5.624359,-6.063864z" stroke-width="1.5" fill="#fff"/>
+ </g>
+</svg>

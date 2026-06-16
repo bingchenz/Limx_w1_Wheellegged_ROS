@@ -1,0 +1,20 @@
+cmake_minimum_required(VERSION 3.5)
+
+project(rbtcommon)
+
+find_package(ament_cmake REQUIRED)
+
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64")
+    install(DIRECTORY aarch64/include DESTINATION ${CMAKE_INSTALL_PREFIX})
+    install(DIRECTORY aarch64/lib DESTINATION ${CMAKE_INSTALL_PREFIX})
+    install(DIRECTORY aarch64/etc DESTINATION ${CMAKE_INSTALL_PREFIX})
+    install(DIRECTORY aarch64/bin DESTINATION ${CMAKE_INSTALL_PREFIX} USE_SOURCE_PERMISSIONS)
+else()
+    install(DIRECTORY amd64/include DESTINATION ${CMAKE_INSTALL_PREFIX})
+    install(DIRECTORY amd64/lib DESTINATION ${CMAKE_INSTALL_PREFIX})
+    install(DIRECTORY amd64/etc DESTINATION ${CMAKE_INSTALL_PREFIX})
+    install(DIRECTORY amd64/bin DESTINATION ${CMAKE_INSTALL_PREFIX} USE_SOURCE_PERMISSIONS)
+endif()
+
+ament_package()
+

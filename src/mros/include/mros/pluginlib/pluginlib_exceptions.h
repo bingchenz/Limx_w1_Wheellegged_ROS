@@ -1,0 +1,6 @@
+#ifndef MROS_PLUGINLIB__PLUGINLIB_EXCEPTIONS_H_
+#define MROS_PLUGINLIB__PLUGINLIB_EXCEPTIONS_H_
+
+#include "mros/pluginlib/exceptions.hpp"
+
+#endif  // MROS_PLUGINLIB__PLUGINLIB_EXCEPTIONS_H_

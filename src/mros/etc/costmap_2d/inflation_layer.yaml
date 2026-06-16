@@ -1,0 +1,2 @@
+inflation_radius: 0.55 # [0, 50]
+cost_scaling_factor: 10 # [0, 100]

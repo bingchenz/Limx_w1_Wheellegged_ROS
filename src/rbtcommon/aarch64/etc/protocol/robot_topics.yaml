@@ -1,0 +1,104 @@
+# 定义topic的命名: 
+#   * 规则： “/topic/” + 模块名称 + ”/“ + 主题名称 
+#   * 如，控制模块的摇杆控制主题： /topic/controller/rc_cmd
+#
+# 定义server的命名: 
+#   * 规则： “/srv/” + 模块名称 + ”/“ + 服务名 
+#   * 如，控制模块设置遥控模式的服务名： /srv/controller/set_rc_mode
+# 
+# 
+# 通过mros的参数模块获取，如代码片段：
+# #include "mros/mros.h"
+# #include "mros/param.h"
+# int main (int argc, char *argv[]) {
+#   mros::init("node_name");
+#
+#   // 加载配置文件
+#   mros::Param param(mros::param::getMROSEtcPath() + "/protocol/robot_topics.yaml");
+#   
+#   // 获取“主题”名称
+#   std::string topic_controller_rc_cmd = param.param<std::string>("topic_controller_rc_cmd", "/topic/controller/rc_cmd");
+#
+#   // 获取“服务”名称
+#   std::string srv_controller_setrcmode = param.param<std::string>("srv_controller_setrcmode", "/srv/controller/set_rc_mode");
+#   
+#   mros::spin();
+#   return 0;
+# }
+#########################################################
+
+## controller
+#"topic_controller_rc_cmd": "/topic/controller/rc_cmd"   # type: controller_msgs/RCCmdStamped
+#"srv_controller_setrcmode": "/srv/controller/set_rc_mode"   # type: controller_msgs/SetRCMode
+#
+#
+## slam
+#"topic_slam_example": "/topic/slam/example"   # type: std_msgs/Empty
+#"srv_slam_example": "/srv/slam/example"   # type: std_srvs/SetBool
+"srv_slam_control":               "/srv/slam/control"
+
+#
+#
+## navigation
+#"topic_navigation_example": "/topic/navigation/example"   # type: std_msgs/Empty
+#"srv_navigation_example": "/srv/navigation/example"   # type: std_srvs/SetBool
+#
+#
+## mission
+#"topic_mission_example": "/topic/mission/example"   # type: std_msgs/Empty
+#"srv_mission_example": "/srv/mission/example"   # type: std_srvs/SetBool
+#
+#
+## perception
+#"topic_perception_example": "/topic/perception/example"   # type: std_msgs/Empty
+#"srv_perception_example": "/srv/perception/example"   # type: std_srvs/SetBool
+#
+#
+# sensors
+"topic_sensors_cloud_points": "/points_raw"   # type: sensor_msgs/PointCloud2
+"topic_sensors_lidar_os_packets": "/lidar_packets"   # type: ouster_ros/PacketMsg
+"topic_sensors_imu_os_packets": "/imu_packets"   # type: ouster_ros/PacketMsg
+"topic_sensors_range_image": "/range_image"   # type: sensor_msgs/Image
+"topic_sensors_signal_image": "/signal_image"   # type: sensor_msgs/Image
+"topic_sensors_reflec_image": "/reflec_image"   # type: sensor_msgs/Image
+"topic_sensors_nearir_image": "/nearir_image"   # type: sensor_msgs/Image
+"topic_sensors_imu": "/imu"   # type: sensor_msgs/Imu
+"srv_sensors_os_config": "/os_config"   # type: ouster_ros/OSConfigSrv
+
+#algorithm service
+"srv_algo": "/srv/algo"
+
+##motion for mission
+"srv_algo_motion": "/srv/algo/motion"
+"topic_algo_state_motion": "/topic/algo/motion/state"
+
+##navigater for mission
+"srv_algo_navigater": "/srv/algo/navigater"
+"topic_algo_navigater_state": "/topic/algo/navigater/state"
+
+#motion service
+"srv_control_motion": "/srv/control/motion"
+"topic_control_motion_state": "/topic/control/motion/state"
+"topic_control_motion_data": "/topic/control/motion/data" #include publish [vel,pose,angle]
+
+#vision service
+"srv_vision": "/srv/vision"
+"topic_vision_state": "/topic/vision/state"
+
+# signaling
+"topic_webapp_request": "/topic/webapp/request"   # type: std_msgs/String
+"topic_webapp_response": "/topic/webapp/response"   # type: std_msgs/String
+"topic_webapp_notify": "/topic/webapp/notify"   # type: std_msgs/String
+"topic_robot_request": "/topic/robot/request"   # type: std_msgs/String
+"topic_robot_response": "/topic/robot/response"   # type: std_msgs/String
+"topic_robot_notify": "/topic/robot/notify"   # type: std_msgs/String
+"topic_arm_request": "/topic/arm/request"   # type: std_msgs/String
+"topic_arm_response": "/topic/arm/response"   # type: std_msgs/String
+"topic_arm_notify": "/topic/arm/notify"   # type: std_msgs/String
+
+# arm
+"topic_arm_plan_jointdata": "/topic/arm/plan/jointdata"   # type: arm_msgs/JointData
+"topic_arm_feedback_jointdata": "/topic/arm/feedback/jointdata"   # type: arm_msgs/JointData
+
+# peripheral
+"srv_peripheral": "/srv/peripheral"

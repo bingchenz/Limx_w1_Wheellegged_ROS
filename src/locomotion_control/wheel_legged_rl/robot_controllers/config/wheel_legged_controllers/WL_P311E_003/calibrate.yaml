@@ -1,0 +1,148 @@
+procedure_num: 4
+calibrate_joint_by_hand: false
+
+procedure_0: # knee joint
+  reset_time: 1.0
+  joint_kp: [ 100, 100, 50, 0,
+              100, 100, 50, 0,
+              100, 100, 50, 0,
+              100, 100, 50, 0 ]
+  joint_kd: [ 1, 1, 8, 0.3,
+              1, 1, 8, 0.3,
+              1, 1, 8, 0.3,
+              1, 1, 8, 0.3 ]
+  joint_vel: [ 0, 0, 2, 0,
+               0, 0, 2, 0,
+               0, 0, 2, 0,
+               0, 0, 2, 0 ]
+  calibrate_joint_name:
+    - LF_KFE
+    - LH_KFE
+    - RF_KFE
+    - RH_KFE
+  calibrate_direction:
+    - -1
+    - -1
+    - -1
+    - -1
+  keep_joint_name:
+    - LF_HFE
+    - LH_HFE
+    - RF_HFE
+    - RH_HFE
+    - LF_HAA
+    - LH_HAA
+    - RF_HAA
+    - RH_HAA
+
+procedure_1: # abad joint
+  reset_time: 1.0
+  joint_kp: [ 50, 100, 100, 0,
+              50, 100, 100, 0,
+              50, 100, 100, 0,
+              50, 100, 100, 0 ]
+  joint_kd: [ 8, 1, 1, 0.3,
+              8, 1, 1, 0.3,
+              8, 1, 1, 0.3,
+              8, 1, 1, 0.3 ]
+  joint_vel: [ 2, 0, 0, 0,
+               2, 0, 0, 0,
+               2, 0, 0, 0,
+               2, 0, 0, 0 ]
+  calibrate_joint_name:
+    - LF_HAA
+    - LH_HAA
+    - RF_HAA
+    - RH_HAA
+  calibrate_direction:
+    - 1
+    - 1
+    - -1
+    - -1
+  keep_joint_name:
+    - LF_KFE
+    - LH_KFE
+    - RF_KFE
+    - RH_KFE
+    - LF_HFE
+    - LH_HFE
+    - RF_HFE
+    - RH_HFE
+
+procedure_2: # hip joint
+  joint_kp: [ 100, 50, 100, 0,
+              100, 50, 100, 0,
+              100, 50, 100, 0,
+              100, 50, 100, 0 ]
+  joint_kd: [ 1, 8, 1, 0.3,
+              1, 8, 1, 0.3,
+              1, 8, 1, 0.3,
+              1, 8, 1, 0.3 ]
+  joint_vel: [ 0, 2, 0, 0,
+               0, 2, 0, 0,
+               0, 2, 0, 0,
+               0, 2, 0, 0 ]
+  calibrate_joint_name:
+    - LF_HFE
+    - LH_HFE
+    - RF_HFE
+    - RH_HFE
+  calibrate_direction:
+    - 1
+    - 1
+    - 1
+    - 1
+  reset_time: 1.0
+  reset_joint_name:
+    - LF_HAA
+    - LH_HAA
+    - RF_HAA
+    - RH_HAA
+  reset_delta_q:
+    - -0.6
+    - -0.6
+    - 0.6
+    - 0.6
+  keep_joint_name:
+    - LF_KFE
+    - LH_KFE
+    - RF_KFE
+    - RH_KFE
+
+procedure_3: # reset all joint
+  reset_time: 3.0
+  joint_kp: [ 80, 60, 60, 0,
+              80, 60, 60, 0,
+              80, 60, 60, 0,
+              80, 60, 60, 0 ]
+  joint_kd: [ 1, 1, 1, 0.3,
+              1, 1, 1, 0.3,
+              1, 1, 1, 0.3,
+              1, 1, 1, 0.3 ]
+  joint_vel: [ 0, 0, 0, 0,
+               0, 0, 0, 0,
+               0, 0, 0, 0,
+               0, 0, 0, 0 ]
+  reset_joint_name:
+    - LF_HAA
+    - LH_HAA
+    - RF_HAA
+    - RH_HAA
+    - LF_HFE
+    - LH_HFE
+    - RF_HFE
+    - RH_HFE
+  reset_delta_q:
+    - 0.8
+    - 0.8
+    - -0.8
+    - -0.8
+    - -1.5
+    - -1.5
+    - -1.5
+    - -1.5
+  keep_joint_name:
+    - LF_KFE
+    - LH_KFE
+    - RF_KFE
+    - RH_KFE

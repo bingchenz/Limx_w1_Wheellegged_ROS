@@ -1,0 +1,20 @@
+body_orientation_limit:
+  - 1.5 # roll angle (10 degree)
+  - 1.0 # pitch angle
+safe_region_limit: 0.1
+safe_init_foot_pos:
+  - 0.40 # LF
+  - 0.25
+  - -0.08
+
+  - -0.25 # LH
+  - 0.25
+  - -0.08
+
+  - 0.40 # RF
+  - -0.25
+  - -0.08
+
+  - -0.25 # RH
+  - -0.25
+  - -0.08

@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>thirdparty</name>
+  <version>0.0.1</version>
+  <description>thirdparty</description>
+  <maintainer email="fupinjun@limxdynamics.com">fupinjun</maintainer>
+  <license>Apache License 2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

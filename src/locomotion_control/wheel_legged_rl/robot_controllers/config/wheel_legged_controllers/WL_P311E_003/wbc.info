@@ -1,0 +1,54 @@
+; Whole body control
+torqueLimitsTask
+{
+   (0,0)  90.0     ; HAA
+   (1,0)  90.0     ; HFE
+   (2,0)  90.0     ; KFE
+   (3,0)  40.0     ; WHL
+}
+
+frictionConeTask
+{
+  frictionCoefficient    0.4
+}
+
+swingLegTask
+{
+    (0,0) 300 ; Kp_x
+    (1,0) 300 ; Kp_y
+    (2,0) 300 ; Kp_z
+    
+    (3,0) 10 ; Kd_x
+    (4,0) 10 ; Kd_y
+    (5,0) 10 ; Kd_z
+}
+
+weight
+{
+    swingLeg        10
+    baseAccel       10
+    contactForce    0.01
+    wheelMotion     10
+    weightJointAcc  0.0
+}
+
+wheelMotion
+{
+    (0,0) 350 ; Kp_x
+    (1,0) 0   ; Kp_y
+    (2,0) 0   ; Kp_z
+    
+    (3,0) 37  ; Kd_x
+    (4,0) 0   ; Kd_y
+    (5,0) 0   ; Kd_z
+}
+
+weight_joint_Kd_Kp
+{
+    (0,0)    50          ;HAA Kp
+    (1,0)    50          ;HFE Kp
+    (2,0)    50          ;KFE Kp
+    (3,0)    3           ;HAA Kd
+    (4,0)    3           ;HFE Kd
+    (5,0)    3           ;KFE Kd
+}

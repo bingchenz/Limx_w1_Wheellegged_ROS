@@ -1,0 +1,34 @@
+image_topic: "/front/usb_cam/image_raw"
+service_start: "/front/usb_cam/start_capture"
+service_stop: "/front/usb_cam/stop_capture"
+
+video_device: "/dev/video10"
+brightness: -1  # 0-255, -1 "leave alone"
+contrast: -1 # 0-255, -1 "leave alone"
+saturation: -1 # 0-255, -1 "leave alone"
+sharpness: -1 # 0-255, -1 "leave alone"
+
+io_method: "mmap" # possible values: mmap, read, userptr
+image_width: 640
+image_height: 480
+framerate: 30
+
+pixel_format: "yuyv" # possible values: yuyv, uyvy, mjpeg, yuvmono10, rgb24
+
+# enable/disable autofocus
+autofocus: false
+focus: -1 # 0-255, -1 "leave alone"
+
+# enable/disable autoexposure
+autoexposure: true
+exposure: 100
+gain: -1 # 0-100?, -1 "leave alone"
+
+# enable/disable auto white balance temperature
+auto_white_balance: true
+white_balance: 4000
+    
+# load the camera info
+camera_frame_id: "head_camera"
+camera_name: "head_camera"
+# camera_info_url: ""
