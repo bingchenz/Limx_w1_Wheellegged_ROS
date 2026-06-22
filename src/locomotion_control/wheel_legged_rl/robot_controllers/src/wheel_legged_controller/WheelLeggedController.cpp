@@ -74,6 +74,7 @@ void WheelLeggedController::resizePolicyBuffers() {
     }
     encoderInputSize_ = observationSize_ * obsHistoryLength_;
 
+    rawActions_.assign(static_cast<size_t>(actionsSize_), 0.0f);
     observations_.assign(static_cast<size_t>(observationSize_), 0.0f);
     encoderOut_.assign(static_cast<size_t>(encoderOutputSize_), 0.0f);
     historyLatent_.assign(static_cast<size_t>(std::max(historyLatentSize_, 0)), 0.0f);
@@ -282,13 +283,14 @@ void WheelLeggedController::Walk() {
     for (int i = 0; i < static_cast<int>(num_joints); i++) {
         const int action_index = actionIndexForJointIndex(static_cast<size_t>(i));
         if (action_index < 0) {
-            hybrid_joint_handles_[i].setCommand(jointPos(i), 0.0, 0.0, 0.0, 0.0, 0);
-            debugInfoArray[0].data[i] = static_cast<float>(jointPos(i));
-            debugInfoArray[1].data[i] = static_cast<float>(hybrid_joint_handles_[i].getPosition());
-            debugInfoArray[2].data[i] = 0.0f;
+            const scalar_t kd = static_cast<size_t>(i) < damping.size() ? damping[i] : 0.0;
+            hybrid_joint_handles_[i].setCommand(0, 0.0, 0, kd, 0, 0);
+            debugInfoArray[0].data[i] = 0.0f;
+            debugInfoArray[1].data[i] = static_cast<float>(hybrid_joint_handles_[i].getVelocity());
+            debugInfoArray[2].data[i] = -debugInfoArray[1].data[i];
             debugInfoArray[3].data[i] = static_cast<float>(hybrid_joint_handles_[i].getVelocity());
             debugInfoArray[4].data[i] = static_cast<float>(hybrid_joint_handles_[i].getEffort());
-            debugInfoArray[5].data[i] = 0.0f;
+            debugInfoArray[5].data[i] = static_cast<float>(kd * (0.0 - debugInfoArray[3].data[i]));
             continue;
         }
 
@@ -301,36 +303,51 @@ void WheelLeggedController::Walk() {
             continue;  // 跳过这个关节，继续处理下一个
         }
         
-        // 统一按训练端 P 控制语义解释 action：
-        // tau = kp * (q_default + action_scale * action - q) - kd * dq
-        // 再按 user_torque_limit 做最终力矩裁剪。
-        const scalar_t kp = stiffness[i];
-        const scalar_t kd = damping[i];
-        const scalar_t q_default = stand_joint_angles_[i];
-        const scalar_t action_scale = trainingActionScale_;
-        const scalar_t action_scaled = action_scale * static_cast<scalar_t>(actions_[action_index]);
-        const scalar_t pos_des = q_default + action_scaled;
-        const scalar_t raw_tau = kp * (pos_des - jointPos(i)) - kd * jointVel(i);
-        const scalar_t tau_des = std::max(-user_torque_limit[i], std::min(user_torque_limit[i], raw_tau));
+        if ((i + 1) % 4 == 0) {
+            if (std::abs(damping[i]) > 1e-6 && std::abs(robotCfg_.controlCfg.action_scale_vel) > 1e-6) {
+                const scalar_t actionMin = jointVel(i) - user_torque_limit[i] / damping[i];
+                const scalar_t actionMax = jointVel(i) + user_torque_limit[i] / damping[i];
+                actions_[action_index] = static_cast<float>(
+                    std::max(actionMin / robotCfg_.controlCfg.action_scale_vel,
+                             std::min(actionMax / robotCfg_.controlCfg.action_scale_vel,
+                                      static_cast<scalar_t>(actions_[action_index]))));
+            }
 
-        if (action_scale > 1e-6 && kp > 1e-6) {
-            const scalar_t action_min = (jointPos(i) - q_default + (kd * jointVel(i) - user_torque_limit[i]) / kp) / action_scale;
-            const scalar_t action_max = (jointPos(i) - q_default + (kd * jointVel(i) + user_torque_limit[i]) / kp) / action_scale;
-            actions_[action_index] =
-                static_cast<float>(std::max(action_min, std::min(action_max, static_cast<scalar_t>(actions_[action_index]))));
+            const scalar_t velocity_des = actions_[action_index] * robotCfg_.controlCfg.action_scale_vel;
+            hybrid_joint_handles_[i].setCommand(0, velocity_des, 0, damping[i], 0, 0);
+
+            debugInfoArray[0].data[i] = static_cast<float>(velocity_des);
+            debugInfoArray[1].data[i] = static_cast<float>(hybrid_joint_handles_[i].getVelocity());
+            debugInfoArray[2].data[i] = debugInfoArray[0].data[i] - debugInfoArray[1].data[i];
+            debugInfoArray[3].data[i] = static_cast<float>(hybrid_joint_handles_[i].getVelocity());
+            debugInfoArray[4].data[i] = static_cast<float>(hybrid_joint_handles_[i].getEffort());
+            debugInfoArray[5].data[i] =
+                static_cast<float>(damping[i] * (velocity_des - debugInfoArray[3].data[i]));
+        } else {
+            if (std::abs(stiffness[i]) > 1e-6 && std::abs(robotCfg_.controlCfg.action_scale_pos) > 1e-6) {
+                const scalar_t actionMin =
+                    jointPos[i] - stand_joint_angles_[i] + (damping[i] * jointVel[i] - user_torque_limit[i]) / stiffness[i];
+                const scalar_t actionMax =
+                    jointPos[i] - stand_joint_angles_[i] + (damping[i] * jointVel[i] + user_torque_limit[i]) / stiffness[i];
+                actions_[action_index] = static_cast<float>(
+                    std::max(actionMin / robotCfg_.controlCfg.action_scale_pos,
+                             std::min(actionMax / robotCfg_.controlCfg.action_scale_pos,
+                                      static_cast<scalar_t>(actions_[action_index]))));
+            }
+
+            const scalar_t pos_des =
+                actions_[action_index] * robotCfg_.controlCfg.action_scale_pos + stand_joint_angles_[i];
+            hybrid_joint_handles_[i].setCommand(pos_des, 0, stiffness[i], damping[i], 0, 2);
+
+            debugInfoArray[0].data[i] = static_cast<float>(pos_des);
+            debugInfoArray[1].data[i] = static_cast<float>(hybrid_joint_handles_[i].getPosition());
+            debugInfoArray[2].data[i] = debugInfoArray[0].data[i] - debugInfoArray[1].data[i];
+            debugInfoArray[3].data[i] = static_cast<float>(hybrid_joint_handles_[i].getVelocity());
+            debugInfoArray[4].data[i] = static_cast<float>(hybrid_joint_handles_[i].getEffort());
+            debugInfoArray[5].data[i] =
+                static_cast<float>(stiffness[i] * (pos_des - debugInfoArray[1].data[i]) +
+                                   damping[i] * (0 - debugInfoArray[3].data[i]));
         }
-
-        // 通过 ff + kp/kd 下发，MuJoCo / RobotCmdWheel 接收端实际执行：
-        // tau = ff + kp * (q_des - q) + kd * (dq_des - dq)
-        // 这里令 q_des = q, dq_des = 0, kp = 0, kd = 0，仅保留训练语义对应的 tau_ff。
-        hybrid_joint_handles_[i].setCommand(jointPos(i), 0.0, 0.0, 0.0, tau_des, 0);
-
-        debugInfoArray[0].data[i] = static_cast<float>(pos_des);
-        debugInfoArray[1].data[i] = static_cast<float>(hybrid_joint_handles_[i].getPosition());
-        debugInfoArray[2].data[i] = debugInfoArray[0].data[i] - debugInfoArray[1].data[i];
-        debugInfoArray[3].data[i] = static_cast<float>(hybrid_joint_handles_[i].getVelocity());
-        debugInfoArray[4].data[i] = static_cast<float>(hybrid_joint_handles_[i].getEffort());
-        debugInfoArray[5].data[i] = static_cast<float>(tau_des);
     }
     debugInfoArray[6].data.resize(4, 0.0f);
     for (size_t i = 0; i < std::min<size_t>(3, historyLatent_.size()); ++i) {
@@ -551,8 +568,8 @@ bool WheelLeggedController::loadRLCfg() {
         controlCfg.action_scale_pos = params["LeggedRobotCfg"]["control"]["action_scale_pos"].as<float>();
         trainingActionScale_ = controlCfg.action_scale_pos;
         controlCfg.decimation = params["LeggedRobotCfg"]["control"]["decimation"].as<float>();
-        RBTLOGI("Aligned deployment torque semantics to training P-control: action_scale=%.4f, final torque clipped by user_torque_limit",
-                trainingActionScale_);
+        RBTLOGI("Loaded mixed position/velocity control scales: action_scale_pos=%.4f, action_scale_vel=%.4f",
+                controlCfg.action_scale_pos, controlCfg.action_scale_vel);
 
         cfgField = "LeggedRobotCfg.gait";
         gait.frequency = params["LeggedRobotCfg"]["gait"]["frequency"].as<float>();
@@ -706,6 +723,7 @@ bool WheelLeggedController::loadRLCfg() {
         robotCfg_.print();
 
         actions_.resize(actionsSize_);
+        rawActions_.assign(static_cast<size_t>(actionsSize_), 0.0f);
 
         lastActions_.resize(actionsSize_);
         lastActions_.setZero();
@@ -850,7 +868,7 @@ void WheelLeggedController::computeActions() {
     const tensor_element_t* outputData = outputValues[0].GetTensorMutableData<tensor_element_t>();
     
     // 按照训练时的流程：
-    // 1. action_history 观测先按 clip_actions / action_scale 裁剪，再乘 last_action scale 并裁到 [-1, 1]
+    // 1. last_action 观测先按 clip_actions / action_scale 裁剪，再乘 last_action scale 并裁到 [-1, 1]
     // 2. 然后裁剪动作
     // 3. 保存裁剪后的动作到 actions_（用于执行）
     // 训练时：clip_actions = 1.0, action_scale = 0.20
@@ -860,10 +878,16 @@ void WheelLeggedController::computeActions() {
     
     int max_actions = std::min(modelOutputSize, actionsSize_);
     for (int i = 0; i < max_actions; i++) {
+        if (i < static_cast<int>(rawActions_.size())) {
+            rawActions_[i] = static_cast<float>(outputData[i]);
+        }
         if (i < static_cast<int>(lastActions_.size())) {
             const float clipped_for_obs = clampValue(static_cast<float>(outputData[i]), -clip_range, clip_range);
             lastActions_[i] = clampValue(clipped_for_obs * static_cast<float>(lastActionScale_), -1.0f, 1.0f);
         }
+    }
+    for (int i = max_actions; i < static_cast<int>(rawActions_.size()); i++) {
+        rawActions_[i] = 0.0f;
     }
     for (int i = max_actions; i < static_cast<int>(lastActions_.size()); i++) {
         lastActions_[i] = 0.0;
@@ -917,14 +941,24 @@ void WheelLeggedController::computeActions() {
         action_log_count++;
     }
     
-    writeObsActionLog(policyInput);
+    writeObsActionLog();
     log_step_counter_++;
 }
 
-void WheelLeggedController::writeObsActionLog(const std::vector<tensor_element_t>& policyInput) {
+void WheelLeggedController::writeObsActionLog() {
     if (!enable_logging_ || !obs_action_log_file_.is_open() || (log_step_counter_ % LOG_INTERVAL != 0)) {
         return;
     }
+
+    const auto writeLabel = [&](const char* label) {
+        obs_action_log_file_ << "," << label;
+    };
+    const auto writeInt = [&](int value) {
+        obs_action_log_file_ << "," << value;
+    };
+    const auto writeFloat = [&](float value) {
+        obs_action_log_file_ << "," << std::fixed << std::setprecision(6) << value;
+    };
 
     auto now = std::chrono::system_clock::now();
     auto time_t = std::chrono::system_clock::to_time_t(now);
@@ -935,12 +969,62 @@ void WheelLeggedController::writeObsActionLog(const std::vector<tensor_element_t
     obs_action_log_file_ << "." << std::setfill('0') << std::setw(3) << ms.count() << ",";
     obs_action_log_file_ << log_step_counter_;
 
-    for (float value : policyInput) {
-        obs_action_log_file_ << "," << std::fixed << std::setprecision(6) << value;
+    const int extra_dim = (includeClockObs_ ? 2 : 0) + (includeGaitObs_ ? 5 : 0);
+    const int privileged_contact_dim = includePrivilegedContactObs_ ? contactEstimatorOutputSize_ : 0;
+    const int base_obs_dim = observationSize_ - extra_dim - privileged_contact_dim;
+    int cursor = 0;
+
+    const auto writeObservationSegment = [&](const char* label, int dim) {
+        writeLabel(label);
+        writeInt(dim);
+        for (int i = 0; i < dim && cursor < base_obs_dim && cursor < static_cast<int>(observations_.size()); ++i, ++cursor) {
+            writeFloat(observations_[cursor]);
+        }
+    };
+
+    writeObservationSegment("base_ang_vel_dim", 3);
+    writeObservationSegment("imu_dim", 2);
+    writeObservationSegment("yaw_dim", 3);
+    writeObservationSegment("commands_dim", 3);
+    writeObservationSegment("goal_rel_dim", 24);
+    writeObservationSegment("env_class_dim", 2);
+    writeObservationSegment("dof_pos_dim", jointObservationSize());
+    writeObservationSegment("dof_vel_dim", jointObservationSize());
+    writeObservationSegment("last_action_dim", jointObservationSize());
+
+    writeLabel("contact_source");
+    if (useEstimatedContactFromEncoder_) {
+        obs_action_log_file_ << ",estimated_processed_centered";
+    } else if (includePrivilegedContactObs_) {
+        obs_action_log_file_ << ",obs";
+    } else {
+        obs_action_log_file_ << ",none";
     }
 
-    for (float action : actions_) {
-        obs_action_log_file_ << "," << std::fixed << std::setprecision(6) << action;
+    writeLabel("contact_dim");
+    const int contact_dim = useEstimatedContactFromEncoder_ ? contactEstimatorOutputSize_ : privileged_contact_dim;
+    writeInt(contact_dim);
+
+    if (useEstimatedContactFromEncoder_) {
+        for (float value : estimatedContact_) {
+            writeFloat(value);
+        }
+    } else if (includePrivilegedContactObs_) {
+        for (int i = base_obs_dim; i < base_obs_dim + privileged_contact_dim && i < static_cast<int>(observations_.size()); ++i) {
+            writeFloat(observations_[i]);
+        }
+    }
+
+    writeLabel("extra_dim");
+    writeInt(extra_dim);
+    for (int i = observationSize_ - extra_dim; i < observationSize_ && i >= 0 && i < static_cast<int>(observations_.size()); ++i) {
+        writeFloat(observations_[i]);
+    }
+
+    writeLabel("actions_dim");
+    writeInt(actionsSize_);
+    for (float action : rawActions_) {
+        writeFloat(action);
     }
 
     obs_action_log_file_ << std::endl;
@@ -1412,22 +1496,23 @@ void WheelLeggedController::LoadRLParameters() {
                 log_step_counter_ = 0;
                 RBTLOGI("Observation and action logging enabled: %s", log_filename.c_str());
                 chmod(log_filename.c_str(), 0644);  // 设置权限
-                // 写入日志文件头
+                // 写入与训练端 play.py 对齐的 tagged CSV 日志头。
                 obs_action_log_file_ << "# WheelLeggedController Observation and Action Log\n";
-                const int joint_obs_dim = jointObservationSize();
                 obs_action_log_file_
-                    << "# Format: timestamp,step,policy_input:base_ang_vel(3),imu_obs(2),delta_yaw(3),commands(3),goal_rel(24),env_class(2),"
-                    << "dof_pos(" << joint_obs_dim << "),dof_vel(" << joint_obs_dim << "),action_history(" << joint_obs_dim << ")";
-                if (useEstimatedContactFromEncoder_) {
-                    obs_action_log_file_ << ",estimated_contact(" << contactEstimatorOutputSize_ << ")";
-                }
-                if (includeClockObs_) {
-                    obs_action_log_file_ << ",clock(2)";
-                }
-                if (includeGaitObs_) {
-                    obs_action_log_file_ << ",gait(5)";
-                }
-                obs_action_log_file_ << ",encoder(" << historyLatentSize_ << "),actions_raw_clipped(" << actionsSize_ << ")\n";
+                    << "# Format: timestamp,step,"
+                    << "base_ang_vel_dim,base_ang_vel[0..2],"
+                    << "imu_dim,imu[0..1],"
+                    << "yaw_dim,yaw[0..2],"
+                    << "commands_dim,commands[0..2],"
+                    << "goal_rel_dim,goal_rel[0..23],"
+                    << "env_class_dim,env_class[0..1],"
+                    << "dof_pos_dim,dof_pos[0..num_actions-1],"
+                    << "dof_vel_dim,dof_vel[0..num_actions-1],"
+                    << "last_action_dim,last_action[0..num_actions-1],"
+                    << "contact_source,estimated_centered|obs|none,"
+                    << "contact_dim,contact[0..3],"
+                    << "extra_dim,extra[0..N-1],"
+                    << "actions_dim,actions[0..num_actions-1]\n";
                 obs_action_log_file_.flush();
             } else {
                 RBTLOGW("Failed to open log file: %s", log_filename.c_str());

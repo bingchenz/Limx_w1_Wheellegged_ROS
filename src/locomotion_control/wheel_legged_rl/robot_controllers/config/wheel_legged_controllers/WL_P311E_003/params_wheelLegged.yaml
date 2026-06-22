@@ -67,7 +67,7 @@ LeggedRobotCfg:
       dof_vel: 0.05
       last_action: 0.2
       height_measurements: 1.0
-      goal_scale: 2.0
+      goal_scale: 0.8
 
   size:
     actions_size: 12

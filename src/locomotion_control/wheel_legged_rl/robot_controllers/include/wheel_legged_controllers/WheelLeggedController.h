@@ -76,7 +76,7 @@ class WheelLeggedController : public controller::ControllerBase {
     int actionIndexForJointIndex(size_t joint_index) const;
     int jointObservationSize() const;
     void resizePolicyBuffers();
-    void writeObsActionLog(const std::vector<tensor_element_t>& policyInput);
+    void writeObsActionLog();
     void appendObservationBlock(std::vector<tensor_element_t>& values,
                                 const Eigen::Matrix<scalar_t, Eigen::Dynamic, 1>& block) const;
     // onnx policy model
@@ -154,6 +154,7 @@ class WheelLeggedController : public controller::ControllerBase {
     int observationSize_;
     int obsHistoryLength_;
     std::vector<tensor_element_t> actions_;
+    std::vector<tensor_element_t> rawActions_;
     std::vector<tensor_element_t> observations_;
     std::vector<tensor_element_t> encoderOut_;
     std::vector<tensor_element_t> historyLatent_;

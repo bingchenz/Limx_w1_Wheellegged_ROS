@@ -81,14 +81,14 @@
 
 计划改动：
 
-- 将日志目录改为本地优先：优先使用环境变量 `WHEEL_LEGGED_LOG_DIR`，否则使用当前运行目录下的 `wheel_legged_logs`。
+- 日志暂不再默认新建专用目录：优先使用环境变量 `WHEEL_LEGGED_LOG_DIR`，否则直接写入当前运行目录。
 - 封装日志文件打开逻辑，并在 `starting()` 时重新创建带时间戳的新日志文件。
 - 保留写入 header 和逐步 flush，便于仿真中实时查看 obs/action。
 - 同步修复 AS handler 的 BEST_EFFORT 误报，切换后再次 list controllers 确认目标 controller 真的处于 running。
 
 执行状态：
 
-- 已将日志目录改为本地优先，支持 `WHEEL_LEGGED_LOG_DIR`，否则写入当前运行目录下 `wheel_legged_logs`。
+- 已将日志落点改为支持 `WHEEL_LEGGED_LOG_DIR`，否则直接写入当前运行目录；当前不默认创建 `wheel_legged_logs`。
 - 已在 `LoadRLParameters()` 写 init 日志，在 `starting()` 重新打开 start 日志；若只有 init 日志而没有 start 日志，说明 controller 未真正启动。
 - 已修复 AS handler：switch 返回 ok 后二次确认目标 controller 是否真的 running，避免 BEST_EFFORT 空启动误报 success。
 - 已将 `openObsActionLog("init")` 提前到 `LoadRLParameters()` 入口，确保每次尝试初始化 `wheel_legged_controller` 都会先创建带时间戳日志；如果 `loadRLCfg()` 或 `loadModel()` 失败，也会向该日志写入失败阶段。
@@ -198,7 +198,7 @@
 - 未激活腿的 `buildGoalRel()` 仍返回全 0，从而避免后腿一开始看到约 0.9m 的最近目标。
 - 已将 `params_wheelLegged.yaml` 的 `clip_observations` 改为 `5.0`。
 - 已将 observation 布尔字段读取改为兼容 `true/false` 和 `0/1`，避免 yaml 布尔值触发 `bad conversion`。
-- 已将日志目录改为优先 `WHEEL_LEGGED_LOG_DIR`，否则写当前运行目录 `wheel_legged_logs`，与前文记录保持一致。
+- 已将日志目录改为优先 `WHEEL_LEGGED_LOG_DIR`，否则直接写当前运行目录，当前不默认创建 `wheel_legged_logs`。
 
 验证状态：
 
@@ -258,3 +258,51 @@
 - `PYTHONPYCACHEPREFIX=/tmp/codex_pycache python3 -m py_compile` 已通过训练端 deploy layout 相关 Python 文件。
 - 当前环境缺少 Python `onnx` / `onnxruntime`，无法用 Python 读取 ONNX metadata；部署 C++ 会在 `loadModel()` 中使用 onnxruntime 做模型维度校验。
 - `c++ -fsyntax-only` 仍因环境缺少系统头 `urdf_model/model.h` 中止，需在完整 MROS/ROS 依赖环境中构建验证。
+
+## Real-Robot Log Split Follow-up 2026-06-18
+
+用户提供训练端评估日志作为分割参考：
+
+- `/home/bingchenzhou/Coding/extreme-parkour/legged_gym/logs/play_debug/fixed-foot-contact-estimate-Asymmetric-01_checkpoint_5000_obs_action_20260618_172338.log`
+- 该日志采用 `play.py` 的动态字段格式：
+  `base_ang_vel, imu, yaw, commands, goal_rel, env_class, dof_pos, dof_vel, last_action, contact_source, contact, extra, actions`
+- 其中 `extra_dim=7` 对应 `clock(2) + gait(5)`。
+
+重新分割结论：
+
+- `真机log0618.log` 的 header 仍写着旧布局：`dof_pos(16)`、`dof_vel(16)`、`action_history(16)`、`actions_raw_clipped(16)`。
+- 但每行实际只有 99 个数，按训练端评估方案正确映射为：
+  `80 obs + encoder/contact 7 + actions 12`，即 WHL fixed 的 12 action 模型。
+- 因此后续分析必须忽略旧 header，按 12D play/eval 动态分割方案理解真机日志。
+
+关键问题：
+
+- 真机日志中的 `last_action/action_history` 明显没有按训练端语义乘 `last_action_scale=0.2`。
+- 训练端 `last_action` 观测流程是：
+  `clip(raw_action, +/- clip_actions/action_scale) * last_action_scale`，再裁剪到 `[-1, 1]`。
+- 真机日志中 step 1 的 `last_action` 直接等于 step 0 的 raw clipped action，例如 step 0 action 中的 `-1.508860`、`5.000000` 会原样进入 step 1 `last_action`。
+- 这会把策略输入里的 last action 观测放大约 5 倍，是比 action 本身打到 `+/-5` 更直接的 OOD 根因。
+
+对比统计：
+
+- 训练端 `dof_vel`: `mean_abs=0.083`，`p95=0.277`，无超过 `+/-1`。
+- 真机 `dof_vel`: `mean_abs=3.098`，`p95=5.000`，约 `79.4%` 超过 `+/-1`，约 `35.2%` 到 `+/-5`。
+- 训练端 `base_ang_vel`: `mean_abs=0.069`，`p95=0.185`。
+- 真机 `base_ang_vel`: `mean_abs=1.309`，`p95=3.903`，约 `48.5%` 超过 `+/-1`。
+- 训练端 `actions` 是 raw policy output，可超过 `+/-5`；真机日志的 `actions_raw_clipped` 是已裁剪后的动作。因此不能直接用两者的 `+/-5` 饱和率判断 action 是否异常，重点应比较 `last_action` 观测语义。
+
+当前判断：
+
+- 当前源码中 `computeActions()` 已包含 `lastActions_ = clipped_for_obs * lastActionScale_` 的逻辑，但 `真机log0618.log` 表现为未缩放。
+- 这说明真机运行的控制器二进制/部署文件大概率不是当前源码版本，或日志来自旧版本。
+- 日志 header 仍是旧 16D 标注，也进一步支持“真机部署版本和当前源码不一致”的判断。
+
+优先处理：
+
+- 重新编译并确认真机部署使用的是当前 `WheelLeggedController.cpp`。
+- 将真机日志 header 改成与训练端 `play.py` 一致的动态标签格式，包含 `*_dim`、`contact_source`、`extra_dim`、`actions_dim`，避免后续继续手工猜字段。
+- 复跑短时真机日志后检查：
+  - `last_action` 是否被限制在 `[-1, 1]`。
+  - `dof_vel` 是否仍大面积超过 `+/-1`。
+  - `base_ang_vel` 是否仍快速饱和。
+- 在确认日志/二进制版本一致后，再继续排查 `goal_scale`、PD 参数和动力学建模差异。
